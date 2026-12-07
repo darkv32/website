@@ -46,7 +46,7 @@ export function HeavyProcessingPost() {
         Seerr hadn&apos;t done anything wrong. The person who requested the show wanted all the seasons, so it asked for all four.
       </p>
       <p>
-        Everything in the stack lives on the same Pi, with the same four cores. qBittorrent is busy for as long as it has many active torrents, and Bazarr is busy for as long as it has a pile of episodes to look at. Jellyfin only needed a small share to direct play one file, but when two apps take most of the CPU, that share gets squeezed.
+        Everything in the <Link href="/blog/raspberry-pi-media-server">arr stack</Link> lives on the same Pi, with the same four cores. qBittorrent is busy for as long as it has many active torrents, and Bazarr is busy for as long as it has a pile of episodes to look at. Jellyfin only needed a small share to direct play one file, but when two apps take most of the CPU, that share gets squeezed.
       </p>
       <SharedCores />
 
