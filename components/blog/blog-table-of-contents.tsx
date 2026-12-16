@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { List } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import type { Heading } from '@/lib/headings';
 
 export function BlogTableOfContents({ headings }: { headings: Heading[] }) {
   const [activeHeading, setActiveHeading] = useState('');
+  const cardRef = useRef<HTMLDivElement>(null);
 
   /* The active entry is the topmost heading inside the band just below the fixed header. */
   useEffect(() => {
@@ -32,10 +33,22 @@ export function BlogTableOfContents({ headings }: { headings: Heading[] }) {
     return () => observer.disconnect();
   }, [headings]);
 
+  /* Keeps the current entry in view when the list is taller than the screen. Only the list scrolls, never the page. */
+  useEffect(() => {
+    const box = cardRef.current;
+    const entry = box?.querySelector<HTMLElement>('[aria-current="true"]');
+    if (!box || !entry) return;
+    const inner = entry.getBoundingClientRect();
+    const outer = box.getBoundingClientRect();
+    if (inner.top < outer.top) box.scrollTop -= outer.top - inner.top;
+    else if (inner.bottom > outer.bottom) box.scrollTop += inner.bottom - outer.bottom;
+  }, [activeHeading]);
+
   if (headings.length === 0) return null;
 
   return (
-    <Card className="hidden lg:block">
+    /* A long list scrolls by itself instead of running off the bottom of the screen. */
+    <Card ref={cardRef} className="hidden max-h-[calc(100vh-7rem)] overflow-y-auto lg:block">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center">
           <List className="h-4 w-4 mr-2" />
@@ -48,6 +61,7 @@ export function BlogTableOfContents({ headings }: { headings: Heading[] }) {
             <button
               key={`${heading.id}-${i}`}
               type="button"
+              aria-current={activeHeading === heading.id ? 'true' : undefined}
               onClick={() => document.getElementById(heading.id)?.scrollIntoView({ block: 'start' })}
               className={`block w-full text-left text-sm py-1 px-2 rounded transition-colors ${
                 activeHeading === heading.id

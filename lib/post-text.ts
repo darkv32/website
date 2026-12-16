@@ -18,10 +18,15 @@ function demoteHeadings(markdown: string): string {
     .join('\n');
 }
 
+/** The page's own fences mean nothing to other readers: a ```table holds an ordinary table, and a ```flow only names an animation. */
+const plainFences = (markdown: string) =>
+  markdown.replace(/^```flow\n[^\n]*\n```\n\n?/gm, '').replace(/^```table\n([\s\S]*?)\n```$/gm, '$1');
+
 export function postToMarkdown(post: BlogPost, { headingLevel = 1 }: { headingLevel?: 1 | 2 } = {}): string {
   const hashes = '#'.repeat(headingLevel);
   /* Under a level 2 post heading, the post's own `##` sections would sit at the same level, so push them down one. */
-  const body = headingLevel === 1 ? post.content : demoteHeadings(post.content);
+  const content = plainFences(post.content);
+  const body = headingLevel === 1 ? content : demoteHeadings(content);
   const updated = post.updatedAt !== post.publishedAt ? `, updated ${formatDate(post.updatedAt)}` : '';
 
   return `${hashes} ${post.title}

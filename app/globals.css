@@ -115,9 +115,34 @@
   .article-content :not(pre) > code {
     @apply rounded bg-muted px-1.5 py-0.5 font-mono text-[0.9em];
   }
+  /* Highlighted blocks are pre > div > code, so the inline rule above matches them too and its padding indents the first line. */
+  .article-content pre code {
+    @apply p-0;
+  }
   .article-content pre,
   .article-content pre > div {
     @apply overflow-x-auto rounded-lg text-sm;
+  }
+  /* Only the tables written as ```table fences; the interactive posts style their own. */
+  .article-content .fence-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .fence-table :where(th, td) {
+    @apply border border-border px-3 py-2 text-left align-top;
+  }
+  .fence-table th {
+    @apply bg-muted font-semibold;
+  }
+  /* A phone has no width for three columns, so each row becomes a small card. */
+  @media (max-width: 640px) {
+    .fence-table, .fence-table :where(tbody, tr, td) { @apply block; }
+    .fence-table thead { @apply sr-only; }
+    .fence-table tr { @apply mb-3 rounded-lg border border-border py-1; }
+    .fence-table :where(td) { @apply border-0 py-1; }
+    .fence-table td::before {
+      content: attr(data-label);
+      @apply block text-xs font-semibold text-muted-foreground;
+    }
   }
   .article-content img {
     @apply h-auto max-w-full rounded-lg;

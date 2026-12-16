@@ -15,6 +15,7 @@ import { BlogPost, getRelatedBlogPosts, formatDate, formatReadTime } from '@/lib
 import { extractHeadings, slugify } from '@/lib/headings';
 import { BlogTableOfContents } from './blog-table-of-contents';
 import { BlogPostCard } from './blog-post-card';
+import { DeliveryFlow } from './delivery-flow';
 import { ReadingProgress } from './reading-progress';
 import { INTERACTIVE_BODIES } from './interactive-bodies';
 import styles from './blog-article.module.css';
@@ -42,6 +43,33 @@ const textOf = (node: ReactNode): string =>
     })
     .join('');
 
+/* A ```table fence holds a pipe table, which react-markdown cannot read by itself. Cells take inline markdown, but not a | character. */
+function FenceTable({ source }: { source: string }) {
+  const [head, , ...rows] = source
+    .trim()
+    .split('\n')
+    .map((line) => line.replace(/^\||\|$/g, '').split('|').map((cell) => cell.trim()));
+  const inline = (text: string) => (
+    <ReactMarkdown components={{ p: ({ children }) => <>{children}</> }}>{text}</ReactMarkdown>
+  );
+  return (
+    /* A wide table scrolls inside itself instead of stretching the page on a phone. */
+    <div className="overflow-x-auto">
+      <table className="fence-table">
+        <thead>
+          <tr>{head.map((text, i) => <th key={i}>{inline(text)}</th>)}</tr>
+        </thead>
+        <tbody>
+          {rows.map((row, i) => (
+            /* data-label names each cell when a phone stacks the row */
+            <tr key={i}>{row.map((text, j) => <td key={j} data-label={head[j]}>{inline(text)}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /* Every heading gets the id the table of contents links to. */
 const headingComponents = Object.fromEntries(
   (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((tag) => [
@@ -53,6 +81,23 @@ const headingComponents = Object.fromEntries(
 
 const markdownComponents: Components = {
   ...headingComponents,
+  pre: ({ children }: ComponentPropsWithoutRef<'pre'> & ExtraProps) => {
+    const [child] = Children.toArray(children);
+    if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
+      const { className, children: source } = child.props;
+      if (className === 'language-table') return <FenceTable source={textOf(source)} />;
+      if (className === 'language-flow') return <DeliveryFlow name={textOf(source).trim()} />;
+    }
+    return <pre>{children}</pre>;
+  },
+  /* A title like "360x360" is the drawn size, which holds the space until a lazy image arrives. */
+  img: ({ src, alt, title }: ComponentPropsWithoutRef<'img'> & ExtraProps) => {
+    const size = /^(\d+)x(\d+)$/.exec(title ?? '');
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- markdown images are already sized and compressed
+      <img src={src} alt={alt ?? ''} width={size?.[1]} height={size?.[2]} title={size ? undefined : title} loading="lazy" decoding="async" />
+    );
+  },
   code: ({ className, children }: ComponentPropsWithoutRef<'code'> & ExtraProps) => {
     const match = /language-(\w+)/.exec(className ?? '');
     if (!match) return <code className={className}>{children}</code>;
