@@ -18,9 +18,9 @@ function demoteHeadings(markdown: string): string {
     .join('\n');
 }
 
-/** The page's own fences mean nothing to other readers: a ```table holds an ordinary table, and a ```flow only names an animation. */
+/** The page's own fences mean nothing to other readers: a ```table holds an ordinary table, and a ```flow or ```diagram names a figure, sometimes followed by the same thing in words. */
 const plainFences = (markdown: string) =>
-  markdown.replace(/^```flow\n[^\n]*\n```\n\n?/gm, '').replace(/^```table\n([\s\S]*?)\n```$/gm, '$1');
+  markdown.replace(/^```(?:flow|diagram)\n[^\n]*\n([\s\S]*?)```\n\n?/gm, (_, words: string) => (words ? `${words}\n` : '')).replace(/^```table\n([\s\S]*?)\n```$/gm, '$1');
 
 export function postToMarkdown(post: BlogPost, { headingLevel = 1 }: { headingLevel?: 1 | 2 } = {}): string {
   const hashes = '#'.repeat(headingLevel);

@@ -28,7 +28,7 @@ export const MEDIA_SERVER_HEADINGS: Heading[] = [
 
 const H2 = ({ id, children }: { id: string; children: string }) => <h2 id={id}>{children}</h2>;
 
-/** The body of "Jellyfin: Avoiding subscriptions like the plague". The page around it (hero, contents, author) comes from BlogArticle. */
+/** The body of the arr stack post. The page around it (hero, contents, author) comes from BlogArticle. */
 export function MediaServerPost() {
   return (
     <>

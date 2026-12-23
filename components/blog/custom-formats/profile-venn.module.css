@@ -1,0 +1,25 @@
+/* Styles for the two-profile Venn diagram. It sits inside a `.try` frame from the media server post's stylesheet, which supplies the colour tokens
+   and makes the frame a size container: side by side in the article column, one above the other on a phone. */
+
+.venn { position: relative; display: grid; grid-template-columns: 34fr 32fr 34fr; align-items: center; min-height: 300px; }
+.circle { position: absolute; top: 0; bottom: 0; width: 66%; border: 2px solid; border-radius: 160px; }
+.first { left: 0; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.second { right: 0; border-color: var(--warn); background: color-mix(in srgb, var(--warn) 16%, transparent); }
+
+.part { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; font-size: .86rem; line-height: 1.35; text-align: center; }
+.part b { font: 600 1.1rem var(--display); letter-spacing: -.02em; line-height: 1.2; }
+.left { padding: 0 14px 0 30px; }
+.middle { padding: 0 24px; }
+.right { padding: 0 30px 0 14px; }
+.when { color: var(--muted); }
+.score { padding: 2px 7px; border: 1px solid currentColor; background: var(--bg); font: 600 .76rem var(--mono); line-height: 1.5; }
+.up { color: var(--ok); }
+.down { color: var(--bad); }
+
+@container (max-width: 640px) {
+  .venn { grid-template-columns: minmax(0, 1fr); grid-template-rows: 150px 210px 190px; }
+  .circle { width: auto; left: 0; right: 0; border-radius: 110px; }
+  .first { bottom: 190px; }
+  .second { top: 150px; }
+  .part { padding: 0 24px; }
+}

@@ -40,3 +40,6 @@ next-env.d.ts
 *.db-journal
 *.db-wal
 *.db-shm
+
+# visitor and search numbers, kept on this machine only
+website-stats.csv

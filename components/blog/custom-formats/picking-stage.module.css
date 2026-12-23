@@ -1,0 +1,76 @@
+/* Styles for the picking stage diagram. It sits inside a `.try` frame from the media server post's stylesheet, which supplies the colour tokens
+   (--bg, --line2, --accent, --ok, --warn, --bad, ...) and makes the frame a size container, so the layout responds to the article column. */
+
+/* ---------- the four apps ---------- */
+.strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.node { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding: 14px 8px 12px; text-align: center; }
+/* The connector runs from the middle of the app before it to the middle of this one, behind the icons. */
+.node + .node::before { content: ''; position: absolute; top: 36px; left: -50%; width: 100%; height: 2px; background: var(--line2); }
+.icon { position: relative; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 6px; border: 1.5px solid var(--line2); background: var(--bg); color: var(--muted); }
+.name { font: 600 1rem var(--display); letter-spacing: -.02em; line-height: 1.2; }
+.does { font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.pick { background: var(--accent-soft); }
+.pick .icon { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.pick .does { color: var(--fg); }
+
+/* The second app opens out into the panel below it. */
+.zoom { height: 30px; background: var(--accent-soft); clip-path: polygon(25% 0, 50% 0, 100% 100%, 0 100%); }
+
+/* ---------- the three checks ---------- */
+.panel { border: 1px solid var(--accent); background: var(--bg); }
+.head, .lane { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, 1fr)) minmax(0, .9fr); }
+.headCell { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; min-width: 0; padding: 12px 6px 10px; text-align: center; }
+.headCell:first-child { padding-left: 14px; text-align: left; }
+.headCell b { font: 600 .95rem var(--display); letter-spacing: -.02em; line-height: 1.2; }
+.headCell small { font: 500 .68rem var(--mono); line-height: 1.35; color: var(--muted); }
+/* A gate is one tinted column, made of its heading and its cell in every lane. */
+.gate { margin: 0 5px; background: var(--bg2); }
+.headCell.gate { border-top: 3px solid var(--accent); }
+
+.lane { --lane: var(--line2); min-height: 66px; }
+.lane.out { --lane: var(--bad); --lane-soft: var(--bad-soft); }
+.lane.lost { --lane: var(--warn); --lane-soft: var(--warn-soft); }
+.lane.won { --lane: var(--ok); --lane-soft: var(--ok-soft); }
+
+.release { display: flex; flex-wrap: wrap; align-content: center; gap: 4px; min-width: 0; padding: 10px 6px 10px 14px; }
+.word { padding: 1px 5px; border: 1px solid var(--line2); font: 500 .74rem var(--mono); line-height: 1.5; color: var(--muted); }
+.word.key { border-color: var(--lane); background: var(--lane-soft); color: var(--lane); font-weight: 600; }
+
+.cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 8px 4px; }
+/* The lane's line. It crosses the gap to the next gate, and stops halfway through the gate that rejects the release. */
+.cell::before { content: ''; position: absolute; top: calc(50% - 1px); left: -5px; right: -5px; height: 2px; background: var(--lane); }
+.cell.stop::before, .result::before { right: 50%; }
+.cell.gone::before { height: 0; background: none; border-top: 2px dotted var(--line2); }
+.result.gone::before { right: 50%; }
+.cell > * { position: relative; }
+
+.dot { display: grid; place-items: center; width: 26px; height: 26px; border: 2px solid var(--lane); border-radius: 50%; background: var(--bg); color: var(--lane); }
+.stop .dot { background: var(--lane); color: var(--bg); }
+.score { padding: 1px 6px; border: 1px solid var(--line2); background: var(--bg); font: 600 .74rem var(--mono); line-height: 1.5; white-space: nowrap; }
+.score.up { color: var(--ok); }
+.score.down { color: var(--bad); }
+.total { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 2px solid var(--lane); background: var(--bg); font: 600 .86rem var(--mono); line-height: 1.4; color: var(--lane); }
+.stop .total { background: var(--lane); color: var(--bg); }
+.verdict { padding: 4px 10px; border: 1px solid var(--lane); background: var(--lane-soft); font: 600 .74rem var(--mono); line-height: 1.4; color: var(--lane); white-space: nowrap; }
+.won .verdict { background: var(--ok); color: var(--bg); }
+
+/* Names the check in each cell: read out everywhere, but only drawn when the headings are gone. */
+.what { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@container (max-width: 640px) {
+  .node { padding: 12px 3px 10px; }
+  .node + .node::before { top: 34px; }
+  .name { font-size: .74rem; }
+  .does { display: none; }
+  .zoom { height: 20px; }
+
+  .head { display: none; }
+  .lane { grid-template-columns: minmax(0, 1fr); padding: 12px 14px; border-left: 4px solid var(--lane); }
+  .lane + .lane { border-top: 1px solid var(--line2); }
+  .release { padding: 0 0 6px; }
+  .gate { margin: 0; background: none; }
+  .cell { flex-direction: row; justify-content: flex-end; padding: 4px 0; }
+  .cell::before { display: none; }
+  .cell.gone:not(.result) { display: none; }
+  .cell > .what { position: static; width: auto; height: auto; margin-right: auto; overflow: visible; clip-path: none; font-size: .86rem; color: var(--muted); }
+}

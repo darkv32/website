@@ -1,4 +1,4 @@
-import { Children, createElement, isValidElement, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { Children, createElement, isValidElement, type ComponentPropsWithoutRef, type ComponentType, type ReactNode } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, Calendar, Clock, Github, Linkedin, Twitter } from 'lucide-react';
@@ -16,6 +16,9 @@ import { extractHeadings, slugify } from '@/lib/headings';
 import { BlogTableOfContents } from './blog-table-of-contents';
 import { BlogPostCard } from './blog-post-card';
 import { DeliveryFlow } from './delivery-flow';
+import { PickingStage } from './custom-formats/picking-stage';
+import { ProfileVenn } from './custom-formats/profile-venn';
+import { ScoreLimit, ScoreReasons } from './custom-formats/score-visuals';
 import { ReadingProgress } from './reading-progress';
 import { INTERACTIVE_BODIES } from './interactive-bodies';
 import styles from './blog-article.module.css';
@@ -70,6 +73,14 @@ function FenceTable({ source }: { source: string }) {
   );
 }
 
+/* A ```diagram fence holds the name of a drawn figure, for a markdown post that needs one. Any lines after the name say the same thing in words, for the plain markdown copy of the post. */
+const DIAGRAMS: Record<string, ComponentType> = {
+  'picking-stage': PickingStage,
+  'score-reasons': ScoreReasons,
+  'score-limit': ScoreLimit,
+  'profile-venn': ProfileVenn,
+};
+
 /* Every heading gets the id the table of contents links to. */
 const headingComponents = Object.fromEntries(
   (['h1', 'h2', 'h3', 'h4', 'h5', 'h6'] as const).map((tag) => [
@@ -87,6 +98,10 @@ const markdownComponents: Components = {
       const { className, children: source } = child.props;
       if (className === 'language-table') return <FenceTable source={textOf(source)} />;
       if (className === 'language-flow') return <DeliveryFlow name={textOf(source).trim()} />;
+      if (className === 'language-diagram') {
+        const Diagram = DIAGRAMS[textOf(source).trim().split('\n')[0]];
+        if (Diagram) return <Diagram />;
+      }
     }
     return <pre>{children}</pre>;
   },

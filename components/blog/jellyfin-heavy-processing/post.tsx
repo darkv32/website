@@ -59,6 +59,9 @@ export function HeavyProcessingPost() {
         In qBittorrent this is in the options, under BitTorrent and then Torrent Queueing. Set the maximum active torrents to 1. The labels might differ a little on your version.
       </p>
       <p>It does mean a whole show takes longer to arrive, since the episodes are no longer downloading side by side.</p>
+      <p>
+        <b>Update, 23 Dec 2026:</b> I have since raised the limit to 2 active downloads, so two episodes download at a time.
+      </p>
 
       <H2 id="watching-it">Watching it without SSH</H2>
       <p>
