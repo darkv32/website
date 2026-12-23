@@ -35,7 +35,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# local guestbook databases
+# local databases
 *.db
 *.db-journal
 *.db-wal

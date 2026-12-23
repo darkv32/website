@@ -11,7 +11,6 @@ export const SECTIONS = [
   { id: 'blogs', name: 'Blog', key: 'b', href: '/blog' },
   { id: 'off', name: 'Hobbies', key: 'h', href: '/hobbies' },
   { id: 'contact', name: 'Contact', key: 'c', href: '/contact' },
-  { id: 'guestbook', name: 'Guestbook', key: 'g', href: '/guestbook' },
 ] as const;
 
 /**
@@ -29,7 +28,6 @@ export function SectionLink({ id, href, onClick, ...props }: { id: string; href?
       onClick={(e) => {
         onClick?.(e);
         const modified = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
-        /* Only sections that are bands on the front page scroll; the rest (the guestbook) just navigate. */
         const band = onHome && !modified && !e.defaultPrevented ? document.getElementById(id) : null;
         if (band) {
           e.preventDefault();

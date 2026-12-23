@@ -1,6 +1,6 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from 'next/server';
-import { bucketPath, classify } from '@/lib/guestbook/agents';
-import { isLive } from '@/lib/guestbook/env';
+import { bucketPath, classify } from '@/lib/visits/agents';
+import { hasDatabase } from '@/lib/visits/env';
 import { getAllBlogPosts } from '@/lib/data';
 
 /* Notes which AI crawlers and agents read the site, by what they call themselves. It touches nothing else: an ordinary visitor's request is classified, found to be a browser, and passed straight through.
@@ -37,7 +37,7 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
   const { method, headers } = request;
   if (method === 'GET' || method === 'HEAD') {
     const who = classify(headers.get('user-agent'));
-    if (who && isLive() && !repeat(`${method} ${request.nextUrl.pathname} ${headers.get('user-agent')}`) && allowed()) {
+    if (who && hasDatabase() && !repeat(`${method} ${request.nextUrl.pathname} ${headers.get('user-agent')}`) && allowed()) {
       const visit = {
         day: new Date().toISOString().slice(0, 10),
         agent: who.name,
@@ -47,9 +47,9 @@ export function proxy(request: NextRequest, event: NextFetchEvent) {
       };
       /* The database client is loaded here, for crawlers only, so an ordinary visitor's request never pays for it. */
       event.waitUntil(
-        import('@/lib/guestbook/db')
+        import('@/lib/visits/db')
           .then(({ recordVisit }) => recordVisit(visit))
-          .catch((err) => console.error('guestbook: could not record a visit', err)),
+          .catch((err) => console.error('visits: could not record a visit', err)),
       );
     }
   }

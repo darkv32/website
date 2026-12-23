@@ -79,7 +79,7 @@ export function classify(userAgent: string | null | undefined): Visitor | null {
   return null;
 }
 
-const STATIC_PATHS = new Set(['/', '/about', '/experience', '/blog', '/hobbies', '/contact', '/guestbook', '/api/guestbook', '/llms.txt', '/robots.txt', '/sitemap.xml', '/feed.xml', '/resume.pdf']);
+const STATIC_PATHS = new Set(['/', '/about', '/experience', '/blog', '/hobbies', '/contact', '/llms.txt', '/robots.txt', '/sitemap.xml', '/feed.xml', '/resume.pdf']);
 
 /** The path to count a visit under. Only the site's real pages and posts get a row of their own; everything else shares "(other)", so a flood of made-up URLs cannot grow the log. */
 export function bucketPath(pathname: string, postSlugs: ReadonlySet<string>): string {

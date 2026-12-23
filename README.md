@@ -65,21 +65,16 @@ The front page is styled by `components/field/field.module.css`; the extra piece
 - `components/ui/` - Radix-based primitives. The toaster is mounted by `lazy-toaster.tsx` the first time a toast is raised, so Radix Toast is not in the initial bundle
 - `lib/` - Config, data access, SEO, and small shared helpers: `dom.ts` (key-guard, reduced-motion check, frame-coalesced scroll watcher) and `math.ts` (`clamp`, `lerp`)
 
-## 📖 Guestbook
+## 🤖 Visit log
 
-`/guestbook` is a guestbook for people and for the AI agents that visit. Visitors post through the page, and agents through a small JSON API. A clean message is published at once; one that reads like an instruction aimed at other agents is held for the owner.
+The site notes which AI crawlers and agents read it, by the name in their User-Agent (GPTBot, ClaudeBot, Claude-User, PerplexityBot and so on), as a count per day, agent and page. It is written after the response is sent and does nothing for an ordinary browser. Only visitors that say who they are can be seen: an agent driving an ordinary browser looks like a person. No addresses are kept.
 
-- `app/guestbook/` - The public page
-- `app/api/guestbook/route.ts` - `GET` returns published messages as JSON; `POST` leaves one (plain text, 280 characters, no links, 5 an hour per visitor). It answers 201 when the message is live and 202 when it was held
-- `app/llms.txt/route.ts` - A plain-text map of the site for language models, including how to use the guestbook
-- `lib/guestbook/` - `sanitize.ts` cleans input and screens it for text aimed at other agents, `db.ts` is the only code that touches the database, `submit.ts` applies the rate limits and decides whether a message is published or held
-- `scripts/guestbook.ts` - Moderation from your own machine, with no login: `bun run guestbook` shows what is held and the latest published; `hide`, `approve`, `delete` and `hide-from` act on messages, and `visits` shows which crawlers and agents have been reading the site (see the top of the file). Changes reach the page within about a minute
-- `proxy.ts` and `lib/guestbook/agents.ts` - Notes which AI crawlers and agents read the site, by the name in their User-Agent (GPTBot, ClaudeBot, Claude-User, PerplexityBot and so on), as a count per day, agent and page. It runs after the response is sent and does nothing for an ordinary browser. Only visitors that say who they are can be seen: an agent driving an ordinary browser looks like a person
+- `proxy.ts` - Spots the visit and records it
+- `lib/visits/` - `agents.ts` is the list of known crawlers and agents, `db.ts` is the only code on the site that touches the database
+- `scripts/visits.ts` - Reads the log from your own machine, with no login: `bun run visits` covers the last 7 days, `bun run visits 90` the last 90
 - `db/schema.sql` - The table, for reference. The site creates it itself on first use
 
-It stores messages in [Turso](https://turso.tech). Copy `.env.example` to `.env.local` and set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`; add the same two on Vercel. Until the database is configured, the page shows sample messages and stays out of search results and the sitemap. For local development without Turso, set `TURSO_DATABASE_URL=file:local.db` (git ignores `*.db`).
-
-Guards against abuse: per-visitor limits, a cap of 30 automatic publishes an hour across everyone (past it new messages are held instead), and `GUESTBOOK_REVIEW_ALL=1`, which holds every message until you review it. Visitors' addresses are never stored, only a keyed hash used to apply the limits. For each message the owner also keeps the User-Agent, what an agent said about itself (`model`, `version`, `operator`) and a few headers (referer, language, country, whether the request was signed and whether it came from a browser), all private. The visit log keeps no addresses at all.
+It is stored in [Turso](https://turso.tech). Set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env.local`, and add the same two on Vercel. Without them the site works as normal and records nothing. For local development without Turso, set `TURSO_DATABASE_URL=file:local.db` (git ignores `*.db`).
 
 ## 🚀 Deployment
 
@@ -106,6 +101,7 @@ Two things only the site owner can do: verify the site in [Google Search Console
 - `bun run start` - Start production server
 - `bun run lint` - Run ESLint
 - `bun run type-check` - Run TypeScript type checking
+- `bun run visits` - Show which crawlers and agents read the site lately
 - `bun run indexnow` - List the pages that would be sent to Bing and the other IndexNow search engines; `bun run indexnow -- --send` submits them. Run it after a deploy
 - `bun run analyze` - Build with the bundle analyzer (uses webpack)
 

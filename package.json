@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "type-check": "tsc --noEmit",
-    "guestbook": "bun scripts/guestbook.ts",
+    "visits": "bun scripts/visits.ts",
     "indexnow": "bun scripts/indexnow.ts",
     "analyze": "cross-env ANALYZE=true next build --webpack"
   },

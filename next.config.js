@@ -10,7 +10,11 @@ const nextConfig = {
   poweredByHeader: false,
   async redirects() {
     // Browsers and crawlers ask for /favicon.ico by default; the icon is generated, so point them at it
-    return [{ source: '/favicon.ico', destination: '/icon', permanent: false }];
+    return [
+      { source: '/favicon.ico', destination: '/icon', permanent: false },
+      // A page that was taken down in December 2026, after search engines had listed it
+      { source: '/guestbook', destination: '/', permanent: true },
+    ];
   },
   async rewrites() {
     /* A post also exists as plain markdown, for agents: /blog/<slug>.md, or the post's own address from a client that asks for text/markdown (as agent fetch tools do). */
