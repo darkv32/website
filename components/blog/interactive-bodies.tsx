@@ -4,6 +4,8 @@ import { MEDIA_SERVER_HEADINGS, MediaServerPost } from './media-server/post';
 import { TRANSCODING_HEADINGS, TranscodingPost } from './jellyfin-transcoding/post';
 import { HEAVY_PROCESSING_HEADINGS, HeavyProcessingPost } from './jellyfin-heavy-processing/post';
 import { CARD_HOLDER_HEADINGS, CardHolderPost } from './card-holder/post';
+import { POE2_CRAFTING_HEADINGS, Poe2CraftingPost } from './poe2-crafting/post';
+import { POE2_BETTER_ODDS_HEADINGS, Poe2BetterOddsPost } from './poe2-crafting/better-odds-post';
 
 interface InteractiveBody {
   Body: ComponentType;
@@ -17,4 +19,6 @@ export const INTERACTIVE_BODIES: Record<string, InteractiveBody> = {
   'jellyfin-stutter-transcoding-raspberry-pi': { Body: TranscodingPost, headings: TRANSCODING_HEADINGS },
   'jellyfin-stutter-heavy-processing-raspberry-pi': { Body: HeavyProcessingPost, headings: HEAVY_PROCESSING_HEADINGS },
   'card-holder': { Body: CardHolderPost, headings: CARD_HOLDER_HEADINGS },
+  'path-of-exile-2-crafting': { Body: Poe2CraftingPost, headings: POE2_CRAFTING_HEADINGS },
+  'path-of-exile-2-crafting-better-odds': { Body: Poe2BetterOddsPost, headings: POE2_BETTER_ODDS_HEADINGS },
 };

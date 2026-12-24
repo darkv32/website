@@ -1,0 +1,263 @@
+/* Styles for the demos in the PoE2 crafting post. They sit inside a `.try` frame from the media server post's stylesheet, which supplies the
+   colour tokens and makes the frame a size container, so the layouts respond to the article column. */
+
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-bottom: 16px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.num { font: 500 .74rem var(--mono); color: var(--muted); white-space: nowrap; }
+.num b { color: var(--fg); font-weight: 600; }
+.explain { display: flex; flex-direction: column; justify-content: space-between; gap: 16px; min-height: 230px; padding: 16px; border: 1px solid var(--line2); background: var(--bg); }
+.explain > div:first-child { display: flex; flex-direction: column; gap: 8px; }
+.split button:disabled, .row button:disabled { opacity: .4; cursor: not-allowed; }
+
+/* ---------- crafting in one picture ---------- */
+.ideaSide { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px 14px; border: 1px solid var(--line2); background: var(--bg); }
+.ideaEg { margin-top: -6px; font-size: .86rem; color: var(--muted); }
+.ideaMods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.ideaMods span { display: grid; place-items: center; min-height: 50px; padding: 4px 6px; border: 1px solid var(--accent); background: var(--accent-soft); font-size: .84rem; line-height: 1.25; text-align: center; }
+.moves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
+.move { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 14px; border: 1px solid var(--line2); background: var(--bg); }
+.move p { font-size: .88rem; line-height: 1.4; color: var(--muted); }
+.moveArt { display: flex; align-items: center; gap: 8px; }
+.moveArrow { width: auto; }
+.miniSlots { display: grid; grid-template-columns: repeat(3, 22px); gap: 4px; }
+.miniSlots i { display: grid; place-items: center; height: 22px; border: 1px solid var(--accent); background: var(--accent-soft); font: 600 .9rem/1 var(--mono); }
+.miniSlots .mini_open { border: 1px dashed var(--line2); background: none; }
+.miniSlots .mini_gone { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.miniSlots .mini_new { background: var(--accent); color: var(--accent-ink); }
+
+/* ---------- the item ---------- */
+.item { --rarity: var(--fg); min-width: 0; border: 1px solid var(--line2); border-top: 4px solid var(--rarity); background: var(--bg); }
+.magic { --rarity: #3d55c4; }
+.rare { --rarity: #8a6a00; }
+:global(.dark) .magic { --rarity: #93a4ff; }
+:global(.dark) .rare { --rarity: #f0d64e; }
+.itemName { font: 600 1.1rem var(--display); letter-spacing: -.02em; color: var(--rarity); }
+.sideName { font: 500 .72rem var(--mono); color: var(--muted); }
+.sideName b { color: var(--fg); font-weight: 600; }
+.tier { flex: none; min-width: 32px; padding: 1px 5px; border: 1px solid var(--line2); font: 600 .72rem/1.5 var(--mono); text-align: center; }
+.tierTop { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@keyframes land { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- the ring pop-up ---------- */
+/* Dark in both themes, like a pop-up over a game. The frame, the ring and the colours are our own, not the game's. */
+.popup { --gold: #f0d64e; --modc: #a3b4ff; --dim: #9a958a; min-width: 0; align-self: start; padding: 14px 12px; border: 1px solid #7a5a30; outline: 1px solid #3a2a16; outline-offset: -5px; background: radial-gradient(90% 60% at 25% 0%, #17202e, #0b0c0f 100%); color: #e4dfd2; font-size: .9rem; line-height: 1.4; }
+.popupHead { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.ringArt { flex: none; width: 84px; height: auto; }
+.popupName { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.popupLevel { padding-left: 3px; font-size: .88rem; color: var(--dim); }
+.popup .popupLevel .spot { color: #e4dfd2; }
+.popupPart { margin-top: 10px; padding-top: 10px; background: linear-gradient(90deg, transparent, #7a5a30, transparent) top / 80% 1px no-repeat; text-align: center; }
+/* One line per mod: its side on the left edge, its tier on the right. */
+.popupRows { display: grid; grid-template-columns: auto minmax(0, 1fr) 30px; align-items: center; gap: 6px 8px; }
+.popupMod { color: var(--modc); }
+.popupSide { padding: 2px 5px; border: 1px solid #5b564b; background: #ffffff0a; font: 500 .7rem/1.5 var(--mono); color: var(--dim); }
+.popupTier { font: 500 .78rem/1.5 var(--mono); color: #e4dfd2; text-align: right; }
+.popupRange, .popup .spot.popupRange { font-size: .84em; color: var(--dim); }
+.popupEmpty { border-style: dashed; background: none; }
+.popupOpen { font-size: .84rem; font-style: italic; color: var(--dim); }
+.popup .spot { padding: 0 3px; border-radius: 2px; background: none; border: 0; font: inherit; color: inherit; text-decoration: underline dotted; text-underline-offset: 4px; text-decoration-color: var(--dim); }
+.popup .popupSide .spot { padding: 0; }
+.popup .popupName > .spot { font: 600 1.15rem/1.3 var(--display); letter-spacing: -.01em; color: var(--gold); }
+.popup .spot:hover { text-decoration-style: solid; }
+.popup .spot[aria-pressed="true"] { outline: 2px solid #5fd0dc; outline-offset: 2px; }
+/* Stays in view beside the pop-up, or along the bottom of a phone, while you tap further down. */
+.follow { position: sticky; top: 90px; }
+
+/* ---------- what can land ---------- */
+.slider { display: flex; flex: 1 1 240px; align-items: center; gap: 12px; font-size: .9rem; }
+.slider span { flex: none; min-width: 7.4em; }
+.slider b { font-family: var(--mono); }
+.slider input { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.poolCol { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.poolCol > .sideName { margin-bottom: 4px; }
+.poolRow { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; padding: 3px 8px; border: 1px solid transparent; background: var(--bg); font-size: .85rem; line-height: 1.25; text-align: left; }
+.poolRow > span:not(.poolBar) { position: relative; }
+.poolBar { position: absolute; inset: 0 auto 0 0; background: var(--accent-soft); transition: width .25s ease; }
+.poolRow:hover { border-color: var(--line2); }
+.poolRow[aria-pressed="true"] { border-color: var(--fg); }
+.locked { opacity: .5; }
+.ladder { margin-top: 16px; padding: 14px; border: 1px solid var(--line2); background: var(--bg); }
+.tiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; margin-top: 10px; }
+.tierRow { display: flex; align-items: center; gap: 9px; font-size: .84rem; line-height: 1.3; }
+.tierText { flex: 1; min-width: 0; }
+
+/* ---------- odds ---------- */
+.gearPicker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; min-width: 0; }
+.select { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: .9rem; min-width: 0; }
+.select select { min-height: 38px; max-width: 100%; min-width: 0; padding: 0 8px; border: 1px solid var(--line2); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; }
+.grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+/* Each grade is louder than the last: a plain frame, an accent frame, then a filled heading. */
+.grade { min-width: 0; padding-bottom: 6px; border: 1px solid var(--line2); background: var(--bg); }
+.gradeGreater, .gradePerfect { border-color: var(--accent); }
+.gradeHead { display: flex; flex-direction: column; padding: 9px 12px; border-bottom: 1px solid var(--line2); line-height: 1.35; }
+.gradeHead b { font: 600 1rem/1.35 var(--display); letter-spacing: -.01em; }
+.gradeHead span { font-size: .82rem; }
+.gradeGreater .gradeHead { border-color: var(--accent); background: var(--accent-soft); }
+.gradePerfect .gradeHead { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.gradeTiers { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; padding: 11px 12px 5px; }
+.gradeTiers > span { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3px 0; border: 1px solid var(--muted); font: 400 .7rem/1.45 var(--mono); }
+.gradeTiers b { font-weight: 600; font-size: .76rem; }
+.gradeTiers .tierCounts { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.gradeTiers .tierCut { border: 1px dashed var(--line2); color: var(--muted); text-decoration: line-through; opacity: .6; }
+.gradeRow { padding: 7px 12px; font-size: .82rem; line-height: 1.4; color: var(--muted); }
+.gradeRow p { margin: 0 0 4px !important; font-size: .86rem; line-height: 1.4; }
+.gradeRow p b { font: 600 1.2rem/1.3 var(--display); color: var(--fg); }
+.oddsTrack { display: block; height: 6px; background: var(--line); }
+.oddsTrack i { display: block; height: 100%; background: var(--accent); transition: width .3s ease; }
+
+/* ---------- the desecration loop ---------- */
+.loop { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.loopStep { position: relative; display: flex; flex-direction: column; padding: 8px 10px; border: 1px solid var(--line2); background: var(--bg); font-size: .8rem; line-height: 1.35; color: var(--muted); }
+.loopStep b { font-size: .88rem; font-weight: 600; color: var(--fg); }
+.loopStep:not(:last-child)::after { content: '→'; position: absolute; top: 50%; right: -19px; font-size: 1rem; line-height: 1; transform: translateY(-50%); }
+/* Three steps in a line, with no way back. */
+.loopThree { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.slotEnd { display: flex; align-items: center; gap: 6px; }
+.slotEnd button { min-height: 28px; padding: 0 9px; border: 1px solid var(--accent); font-size: .8rem; color: var(--accent); }
+.slotEnd button:hover { background: var(--accent); color: var(--accent-ink); }
+.slotMarked { background: var(--warn-soft); font-style: italic; }
+.loopNow { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
+.loopNow b { color: inherit; }
+.loopNow::after { color: var(--muted); }
+/* The line from under step 4 back up to step 1. */
+.loopBack { position: relative; height: 20px; margin: 0 11% 8px; border: 1px solid var(--muted); border-top: 0; text-align: center; }
+.loopBack::before { content: ''; position: absolute; top: 2px; left: -4.5px; width: 7px; height: 7px; border: solid var(--muted); border-width: 1px 0 0 1px; transform: rotate(45deg); }
+.loopBack span { position: relative; top: 9px; padding: 0 10px; background: var(--bg2); font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.loopPanel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 232px; padding: 12px 14px; border: 1px solid var(--line2); background: var(--bg); font-size: .9rem; line-height: 1.45; }
+.loopPanel p { margin: 0 !important; font-size: .9rem; line-height: 1.45; }
+.loopPanel .choice .tier { margin-right: 6px; }
+.loopUsed { display: flex; justify-content: space-between; gap: 12px; width: 100%; margin-top: auto; font-size: .8rem; color: var(--muted); }
+.loopUsed button { flex: none; text-decoration: underline; }
+
+/* ---------- the bench ---------- */
+.goalDone { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.choice { width: 100%; padding: 8px 10px; border: 1px solid var(--ok); background: var(--bg); text-align: left; line-height: 1.35; }
+.choice:hover { border-color: var(--fg); }
+
+.bench { display: flex; flex-direction: column; gap: 12px; }
+.bench > p { margin: -2px 0 0 !important; }
+.benchTop { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; }
+.benchTop select { width: 210px; }
+.levels { display: flex; align-items: center; gap: 10px; font-size: .9rem; }
+.goalChips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.goalChip { display: inline-flex; align-items: center; min-height: 34px; padding-left: 10px; border: 1px solid var(--line2); background: var(--bg); font-size: .86rem; }
+.goalChip select { min-height: 32px; max-width: 170px; padding: 0 2px 0 8px; border: 0; background: var(--bg); color: var(--muted); font: inherit; }
+.goalChip button { align-self: stretch; width: 30px; border-left: 1px solid var(--line2); font-size: 1.05rem; line-height: 1; color: var(--muted); }
+.goalChip button:hover { color: var(--bad); }
+.goalChip.goalDone { background: var(--ok-soft); }
+.goalChip.goalDone select { background: none; color: inherit; }
+.goalAdd { min-height: 34px; width: 130px; padding: 0 6px; border: 1px dashed var(--line2); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: .86rem; }
+.benchMain { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 16px; align-items: stretch; }
+.benchHead { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 12px; border-bottom: 1px solid var(--line2); }
+.benchHead .itemName { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.2; }
+.benchHead button { flex: none; min-height: 30px; padding: 0 10px; border: 1px solid var(--line2); font-size: .82rem; }
+.benchHead button:hover:enabled { border-color: var(--fg); }
+.benchHead button:disabled { opacity: .45; }
+.benchHead .nudge { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.slotRows { display: flex; flex: 1; flex-direction: column; padding: 4px 8px 6px; }
+.slotRow { display: grid; flex: 1; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 9px; min-height: 36px; padding: 3px 4px; border-top: 1px solid var(--line); font-size: .88rem; line-height: 1.25; }
+.slotRow:first-child { border-top: 0; }
+.slotRow:nth-child(4) { border-top: 2px solid var(--line2); }
+.slotRow small { font: 400 .72rem/1.3 var(--mono); color: var(--muted); white-space: nowrap; }
+.slotSide { padding: 1px 5px; border: 1px solid var(--line2); font: 500 .68rem/1.5 var(--mono); color: var(--muted); }
+.slotEmpty { color: var(--muted); }
+.slotEmpty .slotSide { border-style: dashed; }
+.slotShut > span { opacity: .6; }
+.slotSet { width: 66px; min-height: 26px; padding: 0 2px 0 6px; border: 1px solid transparent; border-radius: 0; background: none; color: var(--accent); font: inherit; font-size: .8rem; cursor: pointer; }
+.slotSet:hover { border-color: var(--accent); }
+.slotSet option, .slotSet optgroup { background: var(--bg); color: var(--fg); }
+.slotEdit { display: flex; align-items: center; }
+.slotEdit select { min-height: 28px; max-width: 128px; padding: 0 2px 0 6px; border: 1px solid var(--line2); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: .8rem; }
+.slotEdit button { width: 28px; height: 28px; font-size: 1.05rem; line-height: 1; color: var(--muted); }
+.slotEdit button:hover { color: var(--bad); }
+.slotNew { box-shadow: inset 3px 0 0 var(--accent); animation: landed .9s ease-out; }
+.slotGoal { background: var(--ok-soft); box-shadow: inset 3px 0 0 var(--ok); }
+@keyframes landed { from { background: var(--accent-soft); } }
+.orbRows { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.orbHint { display: flex; justify-content: space-between; gap: 10px; font-size: .8rem; line-height: 1.4; color: var(--muted); }
+.orbRow { display: flex; flex: 1; align-items: center; gap: 11px; min-height: 44px; padding: 4px 12px; border: 1px solid var(--accent); background: var(--bg); font-size: .92rem; line-height: 1.25; text-align: left; transition: background-color .15s; }
+.orbRow b { font-weight: 600; }
+.orbName { flex: 1; min-width: 0; }
+.orbName small { display: block; font-size: .78rem; color: var(--muted); }
+.orbRow:hover:enabled { background: var(--accent-soft); }
+.orbRow:active:enabled { background: var(--accent); color: var(--accent-ink); }
+/* The suggested next step, and the orb it means. */
+.next { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 56px; padding: 7px 7px 7px 13px; border: 1px solid var(--accent); background: var(--accent-soft); }
+.next p { margin: 0 !important; font-size: .9rem; line-height: 1.4; }
+.next p span { margin-right: 4px; font: 500 .72rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.next button { flex: none; }
+.nextDone { border-color: var(--ok); background: var(--ok-soft); }
+.suggested:enabled { box-shadow: inset 4px 0 0 var(--accent); background: var(--accent-soft); }
+.orbRow:disabled { border: 1px solid var(--line); background: none; color: var(--muted); cursor: default; }
+.orbRow:disabled b { font-weight: 500; }
+.orbRow:disabled .dots { opacity: .45; }
+/* The item's colour before and after. */
+.dots { display: flex; flex: none; gap: 3px; width: 23px; }
+.dots i { width: 10px; height: 10px; border: 1px solid var(--muted); border-radius: 50%; background: var(--rarity); }
+.orbOdds { flex: none; max-width: 42%; font-size: .8rem; line-height: 1.3; color: var(--muted); text-align: right; }
+.orbOdds b { color: var(--fg); font-size: .95rem; }
+.benchFoot { display: grid; grid-template-columns: auto auto minmax(0, 1fr); border: 1px solid var(--line2); background: var(--bg); }
+.stat { display: grid; grid-template-columns: auto 1fr; align-items: baseline; align-content: start; gap: 1px 8px; min-width: 0; padding: 9px 18px 9px 13px; border-right: 1px solid var(--line2); font-size: .88rem; }
+.stat > span { grid-column: 1 / -1; font-size: .78rem; color: var(--muted); }
+.stat > b { font: 600 1.15rem/1.3 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.stat small { font-size: .8rem; color: var(--muted); }
+.statUsed { border-right: 0; padding-right: 10px; }
+.statUsed div { display: flex; flex-wrap: wrap; grid-column: 1 / -1; gap: 3px 12px; font-size: .86rem; line-height: 1.4; }
+.statUsed em { font-style: normal; white-space: nowrap; }
+
+/* ---------- the full bench ---------- */
+.tools { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.tool { display: flex; flex-direction: column; justify-content: center; min-height: 42px; min-width: 0; padding: 4px 9px; border: 1px solid var(--muted); background: var(--bg); font-size: .86rem; font-weight: 600; line-height: 1.3; text-align: left; transition: background-color .15s; }
+.tool small { font-size: .75rem; font-weight: 400; color: var(--muted); }
+.tool:hover:enabled { border-color: var(--accent); }
+.toolOff { border: 1px solid var(--line); background: none; color: var(--muted); font-weight: 500; }
+.tool[aria-pressed="true"] { border: 1px solid var(--fg); background: var(--fg); color: var(--bg); }
+.tool[aria-pressed="true"] small { color: inherit; opacity: .8; }
+.toolPanel { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 268px; padding: 11px 13px; border: 1px solid var(--line2); background: var(--bg); font-size: .88rem; line-height: 1.4; }
+.toolPanel p { margin: 0 !important; font-size: .88rem; line-height: 1.4; }
+.field { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; font-size: .82rem; }
+.field > span { color: var(--muted); }
+.field select { width: 100%; min-width: 0; min-height: 36px; padding: 0 8px; border: 1px solid var(--line2); border-radius: 0; background: var(--bg); color: var(--fg); font: inherit; font-size: .86rem; }
+.useRow { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: auto; }
+.useRow button { flex: none; }
+.useRow > span { display: flex; flex-direction: column; font-size: .82rem; line-height: 1.35; color: var(--muted); }
+.useRow b { color: var(--fg); font-size: .95rem; }
+.textButton { font-size: .82rem; line-height: 1.4; text-align: left; text-decoration: underline; color: var(--muted); }
+.textButton:hover { color: var(--fg); }
+.fullFoot { grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); }
+.fullFoot .statUsed div { max-height: 4.2em; overflow-y: auto; }
+.statLast p { grid-column: 1 / -1; min-height: 2.7em; margin: 0 !important; font-size: .86rem; line-height: 1.35; }
+
+@container (max-width: 640px) {
+  .split, .cols, .moves, .benchMain, .grades { grid-template-columns: minmax(0, 1fr); }
+  .explain { min-height: 0; }
+  .loop { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .loopThree > :last-child { grid-column: 1 / -1; }
+  .loopStep:not(:last-child)::after, .loopBack::before { content: none; }
+  .loopBack { height: auto; margin: 6px 0 0; border: 0; }
+  .loopBack span { position: static; }
+  /* The dropdown has everything the quick picks do, so a phone only gets the dropdown. */
+  .benchTop > :first-child > :first-child, .benchTop label > span { display: none; }
+  .benchTop > :first-child, .benchTop label, .benchTop select { width: 100%; }
+  .orbRow:disabled small { display: none; }
+  .orbRow:disabled { min-height: 38px; }
+  .benchFoot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .fullFoot { grid-template-columns: minmax(0, 1fr); }
+  .stat { padding-right: 8px; }
+  .stat:nth-child(2) { border-right: 0; }
+  .statLast { grid-column: 1 / -1; border-top: 1px solid var(--line2); border-right: 0; }
+  .statUsed { grid-column: 1 / -1; border-top: 1px solid var(--line2); }
+  .tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tool { padding: 4px 7px; font-size: .8rem; }
+  .tool small { font-size: .7rem; }
+  .toolPanel { min-height: 0; }
+  .follow { top: auto; bottom: 8px; }
+  .popupRows { grid-template-columns: auto minmax(0, 1fr) 20px; gap: 6px 4px; font-size: .8rem; }
+  .popupSide { padding: 2px 3px; font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slotNew { animation: none; }
+  .poolBar, .oddsTrack i { transition: none; }
+}
