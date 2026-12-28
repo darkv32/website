@@ -6,6 +6,7 @@ import { HEAVY_PROCESSING_HEADINGS, HeavyProcessingPost } from './jellyfin-heavy
 import { CARD_HOLDER_HEADINGS, CardHolderPost } from './card-holder/post';
 import { POE2_CRAFTING_HEADINGS, Poe2CraftingPost } from './poe2-crafting/post';
 import { POE2_BETTER_ODDS_HEADINGS, Poe2BetterOddsPost } from './poe2-crafting/better-odds-post';
+import { POE2_ENDGAME_HEADINGS, Poe2EndgamePost } from './poe2-crafting/endgame-post';
 
 interface InteractiveBody {
   Body: ComponentType;
@@ -21,4 +22,5 @@ export const INTERACTIVE_BODIES: Record<string, InteractiveBody> = {
   'card-holder': { Body: CardHolderPost, headings: CARD_HOLDER_HEADINGS },
   'path-of-exile-2-crafting': { Body: Poe2CraftingPost, headings: POE2_CRAFTING_HEADINGS },
   'path-of-exile-2-crafting-better-odds': { Body: Poe2BetterOddsPost, headings: POE2_BETTER_ODDS_HEADINGS },
+  'path-of-exile-2-crafting-endgame': { Body: Poe2EndgamePost, headings: POE2_ENDGAME_HEADINGS },
 };

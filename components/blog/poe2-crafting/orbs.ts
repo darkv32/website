@@ -70,7 +70,7 @@ export const ORBS: Orb[] = [
     chance: (item, o, wanted) => chanceOf(item, limits(LOW, o), wanted),
   },
   {
-    id: 'regal', name: 'Regal Orb', grades: HIGH, omens: sided('Coronation', 'adds'),
+    id: 'regal', name: 'Regal Orb', grades: HIGH,
     does: 'Turns a blue item yellow, keeps its mods and adds one random mod.',
     blocked: (item) => needs(item, 'magic'),
     use: (item, o) => addRandom(as(item, 'rare'), limits(HIGH, o)),
@@ -89,15 +89,11 @@ export const ORBS: Orb[] = [
   },
   {
     id: 'alchemy', name: 'Orb of Alchemy',
-    omens: [
-      { id: 'sin', name: 'Omen of Sinistral Alchemy', does: 'as many prefixes as possible', side: 'P' },
-      { id: 'dex', name: 'Omen of Dextral Alchemy', does: 'as many suffixes as possible', side: 'S' },
-    ],
     does: 'Turns a white or blue item yellow with four random mods. Any mods it had are lost.',
     blocked: (item) => (item.rarity === 'rare' ? 'Needs a white or blue item' : null),
-    use: (item, { omen }) => {
+    use: (item) => {
       let next: Item = { ...item, rarity: 'rare', mods: [] };
-      for (let i = 0; i < 4; i++) next = addRandom(next, { side: omen?.side && openSlots(next, omen.side) ? omen.side : undefined });
+      for (let i = 0; i < 4; i++) next = addRandom(next);
       return next;
     },
   },

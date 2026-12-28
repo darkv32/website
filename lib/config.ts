@@ -14,7 +14,7 @@ export const SITE_CONFIG = {
     description: 'Tang Yetong is a full stack developer in Singapore working in data analytics, Android and Bitcoin. Blog on a Raspberry Pi arr stack, BDK-Kotlin and more.',
     author: 'Tang Yetong',
     avatar: '/portrait/portrait-1.jpg',
-    bio: 'Full Stack Developer and former Data Analyst Intern at Fivetran with a background in government digital services and blockchain technology.',
+    bio: 'Full Stack Developer with a background in government digital services, data analytics and blockchain technology.',
     email: 'ytyt0792@gmail.com',
     location: 'Singapore',
     timezone: 'Asia/Singapore',

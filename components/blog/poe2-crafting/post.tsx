@@ -24,7 +24,7 @@ export function Poe2CraftingPost() {
         Path of Exile 2 gives you dozens of orbs, essences, omens and bones, and explains very little about how they fit together. This post starts from nothing. You don&apos;t need to know any of the words yet, and you can try everything on this page first without spending your crafting resources.
       </p>
       <p>
-        It covers patch 1.0.1, as of 24 December 2026. This is the first of two posts, and it covers the basics: how to read an item, what can land on it and the five basic orbs. <Link href="/blog/path-of-exile-2-crafting-better-odds">The second one</Link> is about getting the mods you want more often.
+        It covers patch 1.0.1, as of 24 December 2026. This is the first of three posts, and it covers the basics: how to read an item, what can land on it and the five basic orbs. <Link href="/blog/path-of-exile-2-crafting-better-odds">The second one</Link> is about getting the mods you want more often, and <Link href="/blog/path-of-exile-2-crafting-endgame">the third</Link> puts it all together on endgame items.
       </p>
 
       <H2 id="the-whole-idea">The whole idea</H2>

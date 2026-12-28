@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { costRange, KINDS, sideExtra, type CheapWay } from './plans';
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
@@ -116,17 +117,90 @@ export const OmenTable = () => (
     rows={[
       ['Sinistral / Dextral Exaltation', 'Exalted Orb', 'Adds a prefix / a suffix'],
       ['Greater Exaltation', 'Exalted Orb', 'Adds two mods'],
-      ['Sinistral / Dextral Coronation', 'Regal Orb', 'Adds a prefix / a suffix'],
       ['Sinistral / Dextral Erasure', 'Chaos Orb', 'Removes a prefix / a suffix'],
       ['Whittling', 'Chaos Orb', 'Removes the mod with the lowest modifier level'],
       ['Sinistral / Dextral Annulment', 'Orb of Annulment', 'Removes a prefix / a suffix'],
-      ['Greater Annulment', 'Orb of Annulment', 'Removes two mods'],
       ['Light', 'Orb of Annulment', 'Removes only the desecrated mod'],
       ['Sinistral / Dextral Crystallisation', 'Perfect essences, corrupted essences, alloys', 'Removes a prefix / a suffix'],
       ['Sinistral / Dextral Necromancy', 'Abyssal bones', 'Adds a prefix / a suffix'],
       ['Abyssal Echoes', 'The Well of Souls', 'Rerolls your three choices once'],
       ['Blessed', 'Divine Orb', 'Rerolls only the implicit'],
-      ['Corruption', 'Vaal Orb', '“Nothing happens” is off the table'],
+    ]}
+  />
+);
+
+/* ---------- the third post ---------- */
+
+const from = (level: 'good' | 'top') => { const [low, high] = costRange(level); return `${low} to ${high} Divine`; };
+
+export const GoalTable = () => (
+  <Table
+    head={['What you want', 'What to do', 'Simulated cost after the lock']}
+    rows={[
+      ['An upgrade for now', 'The cheap version, once or twice', '–'],
+      ['A good item: six useful mods, not all top tier', 'The full plan. Only weapons need many removal omens', from('good')],
+      ['A near-perfect item: six exact mods, near the top tier', 'The full plan, including removal omens', from('top')],
+      ['Something lots of people make', 'Check the price first. It’s often cheaper to buy', '–'],
+    ]}
+  />
+);
+
+export const CostTable = () => (
+  <Table
+    head={['Item, with all six mods', 'Good', 'Near perfect']}
+    rows={KINDS.map((k) => [k.name, ...(['good', 'top'] as const).map((level) => `${Math.round(k.of(level, (r) => r.average))} Divine`)])}
+  />
+);
+
+const LOCKS: Record<string, [lock: string, then: string]> = {
+  Amulet: ['+3 to your type of skill', 'Spirit'],
+  Ring: ['Your best % damage', 'Chaos resistance'],
+  Helmet: ['Top chaos resistance, or crit chance if you want its best tier', 'The other one'],
+  'Body armour': ['Spirit', 'Chaos resistance'],
+  Gloves: ['+2 to your type of skill', 'Attack speed'],
+  Boots: ['A top resistance', 'Movement speed. An Essence of Hysteria gives 30%'],
+  Buckler: ['All maximum resistances', 'Block chance'],
+  Dagger: ['% physical damage', 'Flat physical damage'],
+};
+
+export const LockTable = () => (
+  <Table
+    head={['Item', 'Lock', 'Then roll', 'Cost if you lock the other one']}
+    rows={KINDS.map((k) => {
+      const times = k.of('good', (r) => r.changes.otherLock!);
+      return [k.name, ...LOCKS[k.name], times < 1.1 ? 'About the same' : `${times.toFixed(1)}×`];
+    })}
+  />
+);
+
+const extra = (split: boolean, side: 'prefixes' | 'suffixes') => { const { average, worst } = sideExtra(split, side); return `${average}% on average, ${worst}% at worst`; };
+
+export const SideTable = () => (
+  <Table
+    head={['The two key mods', 'Always prefixes first', 'Always suffixes first']}
+    rows={[['One on each side', extra(true, 'prefixes'), extra(true, 'suffixes')], ['Both on the same side', extra(false, 'prefixes'), extra(false, 'suffixes')]]}
+  />
+);
+
+const WAYS: Array<[CheapWay, string]> = [['alchemy', 'Orb of Alchemy, two Exalted Orbs'], ['plain', 'Blue base, plain orbs'], ['greater', 'Blue base, Greater orbs'], ['essence', 'And a Greater Essence'], ['boneLast', 'And a bone']];
+
+export const CheapTable = () => (
+  <Table
+    head={['Item', ...WAYS.map(([, name]) => name)]}
+    rows={KINDS.map((k) => [k.name, ...WAYS.map(([way]) => k.of('good', (r) => r.cheap![way]!).toFixed(1))])}
+  />
+);
+
+export const FixTable = () => (
+  <Table
+    head={['Problem', 'What to do', 'Why']}
+    rows={[
+      ['The wrong mod got locked', 'Sell it or start again with a new base', 'An item can only have one mod locked by a Fracturing Orb, and it can’t be undone'],
+      ['Junk landed and there are still slots open', 'Orb of Annulment, or a Greater Chaos Orb', 'You don’t have much to lose yet, so the cheap tools are enough'],
+      ['The bone gave you nothing good', 'On a near-perfect item, Omen of Light with an Annulment, then another bone: about 20 to 24 Divine a try. On cheaper boots, a plain Annulment', 'Light can’t touch your other mods, but it costs more than some items are worth'],
+      ['One bad mod, and it has the lowest modifier level', 'Omen of Whittling with a Greater Chaos Orb: about 4.5 Divine', 'It takes exactly that mod. Hold the orb over the item first and check which one lights up'],
+      ['One bad mod, and it isn’t the lowest', 'Omen of Sinistral or Dextral Annulment, then fill the slot again: about 5 to 6 Divine', 'It keeps the other side safe, but can still take a good mod from the same side'],
+      ['The next try costs more than the upgrade is worth', 'Stop and wear it', 'The last mod is always the most expensive'],
     ]}
   />
 );

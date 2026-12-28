@@ -230,8 +230,116 @@
 .fullFoot .statUsed div { max-height: 4.2em; overflow-y: auto; }
 .statLast p { grid-column: 1 / -1; min-height: 2.7em; margin: 0 !important; font-size: .86rem; line-height: 1.35; }
 
+/* ---------- picking a base ---------- */
+.checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.checks section { min-width: 0; padding: 14px 16px 16px; border: 1px solid var(--line2); background: var(--bg); }
+.checks h3 { margin: 0 0 6px !important; font: 600 1.08rem/1.35 var(--display); letter-spacing: -.01em; }
+.checks h3 > span { margin-right: 10px; font: 600 .8rem var(--mono); color: var(--accent); }
+.checks h3 em { margin-left: 6px; padding: 1px 7px; border: 1px solid var(--line2); font: 400 .74rem/1.5 var(--mono); color: var(--muted); }
+.checks p { font-size: .92rem; line-height: 1.5; color: var(--muted); }
+.checkWide { grid-column: 1 / -1; }
+.checkTall { grid-row: span 2; }
+.bases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px; }
+.baseItem { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; padding: 8px 12px 10px; font-size: .92rem; }
+.baseItem small { font: 400 .74rem var(--mono); color: var(--muted); }
+.baseNone { color: var(--muted); }
+.baseGood { font-weight: 600; color: var(--ok); }
+.baseSlow { font-weight: 600; color: var(--bad); }
+.baseLevels { margin: 12px 0 0; }
+.baseLevels > div { display: grid; grid-template-columns: 2.6em minmax(0, 1fr); align-items: baseline; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); }
+.baseLevels dt { font: 600 1.05rem var(--mono); }
+.baseLevels dd { margin: 0; font-size: .92rem; line-height: 1.45; }
+
+/* ---------- the steps, and why ---------- */
+.miniSlots .mini_junk { border-color: var(--line2); background: var(--line); }
+.miniSlots .mini_good { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+.miniSlots .mini_lock { background: var(--accent); color: var(--accent-ink); }
+.miniSlots .mini_key { color: var(--accent); }
+.miniSlots .mini_bone { border-style: dashed; }
+.miniSlots .mini_shut { border-color: transparent; background: none; }
+.stepCards { margin: 0 !important; padding: 0 !important; list-style: none !important; }
+.stepCards > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 20em); gap: 14px 24px; align-items: start; margin: 0 !important; padding: 18px; }
+.stepCards > li + li { border-top: 1px solid var(--line2); }
+.stepCards > .stepPlain { grid-template-columns: minmax(0, 1fr); }
+.stepText { display: grid; gap: 8px; min-width: 0; font-size: .95rem; line-height: 1.5; }
+.stepText h3 { margin: 0 !important; font: 600 1.2rem/1.3 var(--display); letter-spacing: -.01em; }
+.stepText h3 > span { margin-right: 10px; font: 600 .95rem var(--mono); color: var(--accent); }
+.stepText h3 em { margin-left: 8px; padding: 1px 7px; border: 1px solid var(--line2); font: 400 .74rem/1.5 var(--mono); color: var(--muted); vertical-align: middle; }
+.stepText .stepUses { margin-top: -5px; font-size: .88rem; color: var(--muted); }
+.stepText .stepSkip { padding-left: 10px; border-left: 3px solid var(--warn); font-size: .9rem; }
+.stepSide { min-width: 0; }
+.stepWide { grid-column: 1 / -1; min-width: 0; }
+.flow { display: flex; flex-wrap: wrap; gap: 12px 10px; }
+.flow > div { display: flex; align-items: flex-start; gap: 10px; }
+.flow figure { width: 8.2em; margin: 0; font-size: .84rem; }
+.flow figcaption { margin-top: 5px; line-height: 1.35; color: var(--muted); }
+.flowArrow { margin-top: 12px; color: var(--muted); }
+.facts { width: 100%; border-collapse: collapse; font-size: .88rem; line-height: 1.4; }
+.facts th, .facts td { padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-weight: 400; }
+.facts thead th { font-size: .8rem; color: var(--muted); }
+.facts td { white-space: nowrap; }
+.facts td b { font-weight: 600; }
+.oddsCell { display: flex; flex-direction: column; color: var(--muted); }
+.oddsCell b { color: var(--fg); }
+.oddsBest b { color: var(--ok); }
+
+/* ---------- one craft, played back ---------- */
+.replay { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(0, 1fr); gap: 16px; align-items: start; }
+.replaySteps { display: grid; gap: 4px; }
+.replaySteps button { display: flex; align-items: baseline; gap: 9px; padding: 6px 10px; border: 1px solid transparent; font-size: .9rem; line-height: 1.35; text-align: left; color: var(--muted); }
+.replaySteps button:hover { border-color: var(--line2); }
+.replaySteps button > span { font: 500 .74rem var(--mono); }
+.replaySteps button > b { font-weight: inherit; }
+.replaySteps small { display: block; font-size: .8rem; font-weight: 400; }
+.replaySteps .replayDone { color: var(--fg); }
+.replaySteps .replayNow { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.replayHead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 8px 12px; border-bottom: 1px solid var(--line2); }
+.replayHead > span:last-child { font: 500 .8rem var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.replay .slotRow { flex: none; height: 40px; }
+.replayJunk { color: var(--muted); }
+.replayGoing { background: var(--bad-soft); color: var(--bad); }
+.replayGoing > span:nth-child(2) { text-decoration: line-through; }
+.replaySay { min-height: 128px; margin-top: 12px; }
+.replaySay > p { font-size: .95rem; line-height: 1.5; }
+.replaySay > b { display: block; margin-bottom: 2px; font-weight: 600; }
+.replayLooks { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.replayLooks span { padding: 2px 8px; border: 1px solid var(--line2); font-size: .82rem; line-height: 1.5; color: var(--muted); }
+.replayLooks .replayPick { border-color: var(--ok); background: var(--ok-soft); color: var(--fg); }
+
+/* ---------- what each step is worth ---------- */
+.planGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--line2); background: var(--line2); }
+.planCard { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 11px 14px 13px; background: var(--bg); }
+.planCard > span { font-size: .78rem; color: var(--muted); }
+.planCard b { font-weight: 600; line-height: 1.35; }
+.planCard p { font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.planCost { margin: 16px 0 20px; }
+.planCost p:first-child b { font: 600 1.5rem/1.3 var(--display); letter-spacing: -.02em; }
+.planCost p + p { font-size: .92rem; color: var(--muted); }
+.changes { display: grid; gap: 7px; margin-top: 10px; }
+.change { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) 7.6em; align-items: center; gap: 4px 14px; font-size: .9rem; line-height: 1.35; }
+.change b { font-weight: 600; white-space: nowrap; }
+.changeTrack { position: relative; display: block; height: 10px; background: linear-gradient(var(--line), var(--line)) 0 / 100% 1px no-repeat bottom; }
+.changeTrack i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--accent); transition: width .3s ease; }
+.changeTrack em { position: absolute; right: 5px; top: 50%; translate: 0 -54%; font: 600 .8rem/1 var(--mono); color: var(--accent-ink); }
+.changeTie { color: var(--muted); }
+.changeTie b { font-weight: 400; }
+.changeTie i { background: var(--line2); }
+.shopping { margin-top: 18px; font-size: .92rem; }
+.shopping summary { cursor: pointer; font-weight: 500; }
+.shopping p { margin-top: 6px; color: var(--muted); }
+
 @container (max-width: 640px) {
-  .split, .cols, .moves, .benchMain, .grades { grid-template-columns: minmax(0, 1fr); }
+  .split, .cols, .moves, .benchMain, .grades, .planGrid, .checks, .bases, .stepCards > li { grid-template-columns: minmax(0, 1fr); }
+  .replay { grid-template-columns: minmax(0, 1fr); }
+  /* One row on a phone: a number for each step, and the name of the current one. */
+  .replaySteps { display: flex; }
+  .replaySteps button { flex: none; min-width: 30px; justify-content: center; padding: 6px 4px; border-color: var(--line2); }
+  .replaySteps .replayNow { flex: 1; padding: 6px 8px; white-space: nowrap; }
+  .replaySteps small, .replaySteps button:not(.replayNow) > b, .replaySteps .replayNow > span { display: none; }
+  .replaySay { min-height: 226px; }
+  .changes { gap: 13px; }
+  .change { grid-template-columns: minmax(0, 1fr) 7.6em; }
+  .change > span:first-child { grid-column: 1 / -1; }
   .explain { min-height: 0; }
   .loop { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
   .loopThree > :last-child { grid-column: 1 / -1; }
@@ -259,5 +367,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .slotNew { animation: none; }
-  .poolBar, .oddsTrack i { transition: none; }
+  .poolBar, .oddsTrack i, .changeTrack i { transition: none; }
 }

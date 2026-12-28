@@ -88,6 +88,9 @@ export function Poe2BetterOddsPost() {
       <H2 id="full-bench">Try the full bench</H2>
       <p>Here are all the tools from this post on one bench, except Forgemarks and Vaal Orbs.</p>
       <FullBench />
+      <p>
+        The bench suggests one move at a time. For the order that works on an endgame item, and why, read <Link href="/blog/path-of-exile-2-crafting-endgame">the third post</Link>.
+      </p>
 
       <H2 id="common-mistakes">Common mistakes</H2>
       <p>These cost beginners the most:</p>

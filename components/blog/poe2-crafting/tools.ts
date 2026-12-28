@@ -77,7 +77,6 @@ export const TOOLS: Orb[] = [
     id: 'annul', name: 'Orb of Annulment',
     omens: [
       ...sided('Annulment', 'removes'),
-      { id: 'double', name: 'Omen of Greater Annulment', does: 'removes two mods' },
       { id: 'light', name: 'Omen of Light', does: 'removes the desecrated mod' },
     ],
     does: 'Removes one random mod and adds nothing.',
@@ -89,8 +88,7 @@ export const TOOLS: Orb[] = [
     takes: (item, { omen }) => (omen?.id === 'light' ? item.mods.filter((m) => m.desecrated) : removable(item, omen?.side)),
     use: (item, { omen }) => {
       if (omen?.id === 'light') return without(item, item.mods.find((m) => m.desecrated)!);
-      const once = removeRandom(item, omen?.side);
-      return omen?.id === 'double' ? removeRandom(once) : once;
+      return removeRandom(item, omen?.side);
     },
   },
   {
