@@ -78,8 +78,8 @@ export const costRange = (level: Level) => {
   return [Math.min(...all), Math.max(...all)];
 };
 
-/** What always finishing one side first adds to the cost in percent, on average and at worst, over every item at both levels. */
-export const sideExtra = (split: boolean, side: 'prefixes' | 'suffixes') => {
-  const all = SIDES.filter((s) => s.split === split).map((s) => (s[side] - 1) * 100);
+/** What a craft that should cost 100 ends up costing if you always finish one side first, on average and at worst, over every item at both levels. */
+export const sideCost = (side: 'prefixes' | 'suffixes') => {
+  const all = SIDES.map((s) => s[side] * 100);
   return { average: Math.round(average(all)), worst: Math.round(Math.max(...all)) };
 };

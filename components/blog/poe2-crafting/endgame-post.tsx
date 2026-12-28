@@ -76,11 +76,11 @@ export function Poe2EndgamePost() {
       <StepCards />
       <h3>Prefixes or suffixes first?</h3>
       <p>
-        It matters a little. I simulated every item twice, once with a key mod on each side and once with both on the same side. This is what always finishing one side first added to the cost:
+        Neither. Once you have your two key mods, <b>stay flexible</b> and keep any good mod that lands, whichever side it’s on. Forcing yourself to finish one side before the other only makes the craft cost more:
       </p>
       <SideTable />
       <p>
-        If you want a simple habit, do the <b>suffixes first</b>. The planner below has the numbers for each item.
+        If you’re not sure which side to fill next, go for the <b>suffixes</b>. It costs almost nothing extra on most items, even when both key mods are on the same side.
       </p>
 
       <H2 id="what-each-step-is-worth">What each step is worth</H2>

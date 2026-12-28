@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { costRange, KINDS, sideExtra, type CheapWay } from './plans';
+import { costRange, KINDS, sideCost, type CheapWay } from './plans';
 
 function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
@@ -173,12 +173,12 @@ export const LockTable = () => (
   />
 );
 
-const extra = (split: boolean, side: 'prefixes' | 'suffixes') => { const { average, worst } = sideExtra(split, side); return `${average}% on average, ${worst}% at worst`; };
+const sideRow = (name: string, side: 'prefixes' | 'suffixes') => { const { average, worst } = sideCost(side); return [name, `${average} Divine`, `${worst} Divine`]; };
 
 export const SideTable = () => (
   <Table
-    head={['The two key mods', 'Always prefixes first', 'Always suffixes first']}
-    rows={[['One on each side', extra(true, 'prefixes'), extra(true, 'suffixes')], ['Both on the same side', extra(false, 'prefixes'), extra(false, 'suffixes')]]}
+    head={['If a craft should cost 100 Divine', 'Usually costs', 'On the worst item']}
+    rows={[['Stay flexible', '100 Divine', '100 Divine'], sideRow('Always finish the suffixes first', 'suffixes'), sideRow('Always finish the prefixes first', 'prefixes')]}
   />
 );
 
