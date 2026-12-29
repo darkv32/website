@@ -76,6 +76,18 @@ export const MetalTable = () => (
   />
 );
 
+export const QualityTable = () => (
+  <Table
+    head={['Quality', 'Where it comes from', 'What to know']}
+    rows={[
+      ['Up to 20%', 'Whetstones, etchers, scraps and catalysts', 'The normal maximum for most items'],
+      ['Up to 30%', 'Vaal Infusers', 'They add up to 10% on top, but only work once the item is at its maximum, and they can corrupt it'],
+      ['Up to 30%', 'Exceptional bases', 'Rare white items that drop with more than 20% already on them'],
+      ['Up to 40%', 'A Breach Ring, or an Essence of the Breach on a ring or amulet', 'These raise the item’s own maximum, so catalysts can go higher. A Refined Breach Ring goes up to 45%. The essence also replaces one of your mods and can’t be removed'],
+    ]}
+  />
+);
+
 export const MistakeTable = () => (
   <Table
     head={['Mistake', 'Why it costs you']}

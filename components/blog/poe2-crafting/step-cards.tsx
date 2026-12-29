@@ -143,6 +143,7 @@ export function StepCards() {
 
         <Step n={7} title="Finish it" uses="Quality, then sockets and runes, then Divine Orbs">
           <p>Only use Divine Orbs if the numbers are low.</p>
+          <p><b>Want more than 20% quality?</b> Use a Vaal Infuser last, if you use one. It takes quality past the normal maximum, but it can corrupt the item, and then you can’t finish the rest.</p>
           <p>
             <b>Still have one junk mod?</b> A Perfect essence or an alloy removes a random mod and adds the one written on it. Before you do the rest of this step, you can use one to replace the junk, but only if both are prefixes or both are suffixes. Otherwise it takes a good mod off instead. Even then it’s a gamble, because it can hit any mod on that side that isn’t locked. You can only have one crafted mod.
           </p>

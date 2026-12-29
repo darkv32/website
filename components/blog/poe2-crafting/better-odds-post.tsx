@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { Heading } from '@/lib/headings';
 import { BoneLoop, ForgeDemo, FullBench, Odds } from './demos';
 import { H2, Out } from './prose';
-import { BoneTable, MetalTable, MistakeTable, OmenTable, OrbTable, RemoveTable } from './tables';
+import { BoneTable, MetalTable, MistakeTable, OmenTable, OrbTable, QualityTable, RemoveTable } from './tables';
 
 /** The contents list for this post: short names, in the order the sections appear. */
 export const POE2_BETTER_ODDS_HEADINGS: Heading[] = [
@@ -77,13 +77,16 @@ export function Poe2BetterOddsPost() {
       </p>
 
       <H2 id="finishing">Finishing an item</H2>
-      <p>When you&apos;re happy with the mods, there are four things left. The order matters for the last one.</p>
+      <p>When you&apos;re happy with the mods, there are four things left. Save anything that can corrupt the item for the end.</p>
       <ol>
         <li><b>Quality.</b> Whetstones for martial weapons, etchers for caster weapons, scraps for armour, up to 20% by default. Catalysts do it for rings and amulets, and boost one type of mod.</li>
         <li><b>Sockets and runes.</b> An Artificer&apos;s Orb adds a socket to armour and most weapons. You can replace most runes later, but the old one is destroyed.</li>
         <li><b>Divine Orb.</b> Rerolls the numbers inside their ranges. They can go down as well as up, so it&apos;s for items where the mods are right and the numbers aren&apos;t.</li>
         <li><b>Vaal Orb, only if you&apos;re feeling lucky.</b> It might do nothing, add a bonus, add a socket (or extra quality on wands and staves), or scramble up to three of your mods. Whatever happens, the item is corrupted and you can&apos;t craft on it again.</li>
       </ol>
+      <p>Why do some items have 30% quality when others stop at 20%? It depends on where the quality comes from:</p>
+      <QualityTable />
+      <p>If you use a Vaal Infuser, do it after the sockets, runes and Divine Orbs. Once an item is corrupted, normal crafting currency doesn&apos;t work on it any more.</p>
 
       <H2 id="full-bench">Try the full bench</H2>
       <p>Here are all the tools from this post on one bench, except Forgemarks and Vaal Orbs.</p>
@@ -104,7 +107,7 @@ export function Poe2BetterOddsPost() {
 
       <H2 id="sources">Sources and gaps</H2>
       <p>
-        The rules come from the official <Out href="https://pathofexile2.com/community/post/683">1.0.0</Out> and <Out href="https://pathofexile2.com/community/post/24252">1.0.1</Out> patch notes and the item text on <Out href="https://poe2db.tw/us/Crafting">poe2db</Out>, with <Out href="https://maxroll.gg/poe2/resources/how-to-craft-in-path-of-exile-2">Maxroll&apos;s crafting guide</Out>, its <Out href="https://maxroll.gg/poe2/resources/corruption-outcomes">corruption page</Out> and Output Lag&apos;s <Out href="https://outputlag.com/guides/path-of-exile-2-forgemarks-crimson-copper-iron-reforging/">guide to Forgemarks</Out> for the rest. Some things I couldn&apos;t confirm, or had to simplify:
+        The rules come from the official <Out href="https://pathofexile2.com/community/post/683">1.0.0</Out> and <Out href="https://pathofexile2.com/community/post/24252">1.0.1</Out> patch notes and the item text on <Out href="https://poe2db.tw/us/Crafting">poe2db</Out>, with <Out href="https://maxroll.gg/poe2/resources/how-to-craft-in-path-of-exile-2">Maxroll&apos;s crafting guide</Out>, its <Out href="https://maxroll.gg/poe2/resources/corruption-outcomes">corruption page</Out>, RaidDex&apos;s <Out href="https://raiddex.com/en/path-of-exile-2/guides/quality">quality guide</Out> and Output Lag&apos;s <Out href="https://outputlag.com/guides/path-of-exile-2-forgemarks-crimson-copper-iron-reforging/">guide to Forgemarks</Out> for the rest. Some things I couldn&apos;t confirm, or had to simplify:
       </p>
       <ul>
         <li>The developer doesn&apos;t publish mod weights. The odds here use poe2db&apos;s numbers, so treat them as good estimates. Like the bench in the first post, the full bench leaves out mods that have no usable number.</li>
@@ -113,6 +116,7 @@ export function Poe2BetterOddsPost() {
         <li>Maxroll counts Greater and Perfect essences as the one crafted mod. This post assumes the same for Lesser and normal ones, which I couldn&apos;t confirm.</li>
         <li>That a Perfect essence removes a mod from the new mod&apos;s side when that side is full comes from <Out href="https://xboxplay.games/path-of-exile-2/poe-2-perfect-essence-of-battle-how-to-use-protect-mods-78058">a player guide</Out>. I couldn&apos;t find it in the official notes.</li>
         <li>The bench leaves out Vaal Orbs and Forgemarks. I found no current odds for the first, and couldn&apos;t confirm whether a reforged mod stays on the side it came from.</li>
+        <li>I found no official odds for a Vaal Infuser corrupting an item. Player estimates say the risk grows with each extra bit of quality.</li>
         <li>The names of the Forgemark metals come from poe2db, and their level limits from player guides.</li>
       </ul>
     </>
