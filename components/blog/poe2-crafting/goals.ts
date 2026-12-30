@@ -1,10 +1,11 @@
-/* What each simulated craft aims for: six useful mods on every type of gear with enough published odds. Read by poe2-crafting-plans.ts. */
+/* What a simulated craft aims for: six useful mods. Has a ready-made goal for every type of gear with enough published odds, which
+   scripts/poe2-crafting-plans.ts works out ahead of time, and what the page needs to let readers make their own. */
 
-import { gearMods, GEAR, hasOdds } from '../components/blog/poe2-crafting/gear';
-import { fullBase } from '../components/blog/poe2-crafting/full-gear';
-import type { Base, Mod, Side } from '../components/blog/poe2-crafting/pool';
+import { gearMods, GEAR, hasOdds } from './gear';
+import { fullBase } from './full-gear';
+import type { Level } from './plans';
+import type { Base, Mod, Side } from './pool';
 
-export type Level = 'good' | 'top';
 /** A mod's label and the lowest modifier level that counts. */
 export type Want = [label: string, level: number];
 export interface Goal {
@@ -123,7 +124,7 @@ export const named = (base: Base, label: string): Mod => {
 /** A good item takes the top three tiers and a near-perfect one the top two, as long as they aren't from low-level items. The best tier always counts. */
 const DEFAULT = { good: { tiers: 3, floor: 40 }, top: { tiers: 2, floor: 50 } };
 
-function want(base: Base, spec: Spec, level: Level): Want {
+export function want(base: Base, spec: Spec, level: Level): Want {
   const [label, good, top] = typeof spec === 'string' ? [spec] : spec;
   const tiers = named(base, label).tiers.map((t) => t.level).filter((l) => l <= ITEM_LEVEL).sort((a, b) => b - a);
   const fixed = level === 'top' ? top ?? good : good;
@@ -136,7 +137,8 @@ function want(base: Base, spec: Spec, level: Level): Want {
 const fromHysteria = (base: Base, [label, level]: Want) =>
   base.swaps.some((s) => s.name === 'Essence of Hysteria' && s.mod.label === label && s.tier !== undefined && s.mod.tiers[s.tier].level >= level);
 
-const finish = (goal: Omit<Goal, 'need' | 'essence'>): Goal => {
+/** Works out how many mods each side still needs once the two key mods are on. Throws if the goal can't be done. */
+export const finish = (goal: Omit<Goal, 'need' | 'essence'>): Goal => {
   const base = fullBase(goal.gear);
   const keys = [goal.lock, goal.second].map(([l]) => named(base, l).side);
   const need = { P: 3 - keys.filter((s) => s === 'P').length, S: 3 - keys.filter((s) => s === 'S').length };

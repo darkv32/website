@@ -328,7 +328,78 @@
 .shopping summary { cursor: pointer; font-weight: 500; }
 .shopping p { margin-top: 6px; color: var(--muted); }
 
+/* ---------- how long it takes ---------- */
+.runGoal > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 14px; margin-bottom: 8px; font-size: .88rem; color: var(--muted); }
+.runGoal > div:first-child p { color: var(--fg); }
+.runGoal > div:first-child button { text-decoration: underline; text-underline-offset: 3px; }
+.goalKey, .goalMods { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 3px; }
+.goalKey select, .goalMods select { min-height: 36px; min-width: 0; max-width: 100%; padding: 0 8px; border: 1px solid var(--line2); border-radius: 0; background: var(--bg2); color: var(--fg); font: inherit; font-size: .92rem; }
+.goalKey select { font-weight: 600; }
+.goalKey select:first-child { flex: 1; }
+.goalKey select:hover, .goalMods select:hover { border-color: var(--fg); }
+.goalMods button { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 3px 9px; border: 1px solid var(--accent); background: var(--accent-soft); font-size: .86rem; line-height: 1.3; text-align: left; }
+.goalMods button i { font-style: normal; color: var(--muted); }
+.goalMods button:hover { border-color: var(--bad); }
+.goalMods button:hover i { color: var(--bad); }
+.goalMods select { min-height: 32px; border-style: dashed; font-size: .86rem; }
+.runBusy { transition: opacity .2s; }
+.runBusy[aria-busy='true'] { opacity: .4; }
+.runStatus:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 10px; font-size: .92rem; }
+.runMap { margin-top: 14px; padding: 12px 14px 14px; border: 1px solid var(--line2); background: var(--bg); }
+.runMap > p { font-size: .9rem; color: var(--muted); }
+.runFlow { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1fr) 26px minmax(0, .6fr); align-items: stretch; margin-top: 10px; }
+.runFlow > i { align-self: center; font-style: normal; text-align: center; color: var(--muted); }
+.runStage { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 11px 14px 12px; border: 1px solid var(--line2); background: var(--bg2); text-align: left; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.runStage b { font-weight: 600; }
+.runStage span { font-size: .92rem; }
+.runStage small { margin-top: 5px; font-size: .84rem; text-decoration: underline; text-underline-offset: 3px; color: var(--muted); }
+.runEnd { justify-content: center; }
+button.runStage:hover { border-color: var(--fg); }
+.runMap .runPicked { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.runMap .runLive { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+/* The way back: from the middle of the second box to the middle of the first. */
+.runFall { position: relative; grid-column: 1 / 4; height: 30px; margin: 5px 25% 0 !important; border: 1.5px solid var(--bad); border-top: 0; text-align: center; font-size: .86rem; line-height: 1.4; }
+.runFall::before { content: ''; position: absolute; left: -6px; top: -3px; border: 5px solid transparent; border-top: 0; border-bottom: 7px solid var(--bad); }
+.runFall span { position: relative; top: 19px; white-space: nowrap; padding: 0 8px; background: var(--bg); }
+.runFlow { padding-bottom: 8px; }
+.runWait { display: grid; place-content: center; justify-items: center; gap: 10px; min-height: 236px; margin-top: 14px; border: 1px solid var(--line2); background: var(--bg); color: var(--muted); }
+.runOdds, .runResults { margin-top: 14px; }
+.runOdds p { margin-top: 8px; font-size: .88rem; line-height: 1.45; color: var(--muted); }
+.runOdds table, .runResults table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.4; }
+.runOdds caption { padding-bottom: 4px; font-weight: 600; text-align: left; }
+.runOdds th, .runOdds td, .runResults th, .runResults td { padding: 6px 0 6px 10px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; font-weight: 400; font-variant-numeric: tabular-nums; }
+.runOdds th:first-child, .runResults th:first-child { padding-left: 0; text-align: left; }
+.runOdds thead th, .runResults thead th { font-size: .8rem; color: var(--muted); }
+.runOdds td { white-space: nowrap; }
+.runOdds .runLeft :is(th, td):nth-child(2) { text-align: left; white-space: normal; }
+.runOdds small { display: block; font-size: .82rem; color: var(--muted); }
+.runControls { margin-top: 16px; }
+.runSeconds { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: .9rem; }
+.runSeconds span { min-width: 10.6em; }
+.runSeconds input { width: 130px; accent-color: var(--accent); }
+.runCraft { margin-top: 16px; padding: 12px 14px; border: 1px solid var(--line2); background: var(--bg); }
+.runCraft p:first-child { display: flex; flex-wrap: wrap; gap: 2px 22px; font: 600 1.15rem/1.4 var(--display); font-variant-numeric: tabular-nums; }
+.runCraft p + p { min-height: 1.5em; font-size: .92rem; color: var(--muted); }
+.runHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; }
+.runChart { margin-top: 26px; }
+.runBars { position: relative; display: flex; align-items: flex-end; height: 130px; border-bottom: 1px solid var(--line2); }
+.runBars i { flex: 1; display: flex; align-items: flex-end; justify-content: center; height: 100%; padding: 0 1px; }
+.runBars b { width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.runBars .runOver { background: var(--line); }
+.runMiddle { position: absolute; top: -20px; bottom: 0; padding-left: 6px; border-left: 1.5px dashed var(--muted); font-size: .82rem; line-height: 1.2; white-space: nowrap; pointer-events: none; }
+.runAxis { display: flex; justify-content: space-between; margin-top: 4px; font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.runRead { min-height: 1.5em; margin: 6px 0 10px !important; font-size: .9rem; color: var(--muted); }
+.runRead b { color: var(--fg); font-weight: 600; }
+
 @container (max-width: 640px) {
+  .runFlow { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .runFlow > i { rotate: 90deg; }
+  .runFlow .runFall { grid-column: 1; grid-row: 4; height: auto; margin: 4px 0 0 !important; border: 0; color: var(--muted); }
+  .runFall::before { content: none; }
+  .runFall span { position: static; }
+  .runFall span::before { content: '↑ '; color: var(--bad); }
+  .runOdds table { font-size: .82rem; }
+  .runOdds th, .runOdds td { padding-left: 6px; }
   .split, .cols, .moves, .benchMain, .grades, .planGrid, .checks, .bases, .stepCards > li { grid-template-columns: minmax(0, 1fr); }
   .replay { grid-template-columns: minmax(0, 1fr); }
   /* One row on a phone: a number for each step, and the name of the current one. */

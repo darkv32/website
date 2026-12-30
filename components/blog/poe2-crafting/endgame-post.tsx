@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import type { Heading } from '@/lib/headings';
 import { BaseChecklist } from './base-checklist';
-import { CraftReplay, PlanExplorer } from './demos';
+import { CraftReplay, CraftRuns, PlanExplorer } from './demos';
 import { H2, Out } from './prose';
 import { CRAFTS, PLANS } from './plans';
 import { StepCards } from './step-cards';
@@ -15,6 +15,7 @@ export const POE2_ENDGAME_HEADINGS: Heading[] = [
   { id: 'what-to-lock', text: 'Choose what to lock', level: 2 },
   { id: 'the-steps', text: 'The steps, and why', level: 2 },
   { id: 'what-each-step-is-worth', text: 'What each step is worth', level: 2 },
+  { id: 'how-long-it-takes', text: 'How long it takes', level: 2 },
   { id: 'the-cheap-version', text: 'The cheap version', level: 2 },
   { id: 'when-it-goes-wrong', text: 'When it goes wrong', level: 2 },
   { id: 'old-recipes', text: 'Old recipes to skip', level: 2 },
@@ -88,6 +89,13 @@ export function Poe2EndgamePost() {
       <PlanExplorer />
       <p>
         Switch between “Good” and “Near perfect” and watch the last bar. Removal omens are what expensive crafts are known for, but most good items can do without them, because plenty of mods will do and another cheap orb will find one. That adds about 5% to a typical good item, and about half as much again at worst. On a near-perfect item almost nothing will do, so protecting what you have is worth the price. Daggers are the exception. They need removal omens either way, because their good suffixes are so rare.
+      </p>
+
+      <H2 id="how-long-it-takes">How long it takes</H2>
+      <p>The same plan, played out with the real odds. It starts on the item you picked above, and you can swap in the mods you want. Run some crafts to see how lucky you’d have to be, or click a stage to see the odds in it:</p>
+      <CraftRuns />
+      <p>
+        On almost every item, more than nine in ten moves go on rolling the second key mod. They’re cheap, so what they mostly cost you is time. The other four mods take far fewer moves, but each of those usually costs over ten times as much.
       </p>
 
       <H2 id="the-cheap-version">The cheap version</H2>

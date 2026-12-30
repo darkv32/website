@@ -14,4 +14,5 @@ export const FullBench = dynamic(() => import('./better-odds-demos').then((m) =>
 export const Odds = dynamic(() => import('./better-odds-demos').then((m) => m.Odds));
 
 export const CraftReplay = dynamic(() => import('./endgame-demos').then((m) => m.CraftReplay));
+export const CraftRuns = dynamic(() => import('./endgame-demos').then((m) => m.CraftRuns));
 export const PlanExplorer = dynamic(() => import('./endgame-demos').then((m) => m.PlanExplorer));

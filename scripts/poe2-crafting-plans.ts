@@ -5,13 +5,15 @@
    lists. Solving that gives the cheapest plan. Solving it again with one tool or one order taken away shows what that step is worth.
    It then plays each plan on real items with the bench's own odds, to check the shortcut above didn't bend the answer.
 
-   The goals are in poe2-crafting-goals.ts. Gear where the mods without published odds could change the cost too much is left out.
+   The solver itself is components/blog/poe2-crafting/solver.ts, and the goals are in goals.ts next to it. Gear where the mods without published odds could change the cost too much is left out.
 
-   Writes plan-results.json, side-results.json and craft-recording.json (one craft, for the animation) in components/blog/poe2-crafting. Prices are typed in below and go stale fast.
-   All of it takes about five minutes. Add the start of a gear name (… plans.ts helmets) to redo only that gear and keep the other results. */
+   Writes plan-results.json, side-results.json and craft-recording.json (one craft, for the animation) in components/blog/poe2-crafting, and
+   each plan's odds in its odds folder, which the page plays crafts from. Prices are typed in below and go stale fast.
+   All of it takes about five minutes. Add the start of a gear name (… plans.ts helmets) to redo only that gear and keep the other results,
+   or "odds" (… plans.ts odds) to redo only the odds folder, for the gear already in plan-results.json. */
 
 import { execFile } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -19,347 +21,10 @@ import { addRandom, candidates, chanceOf, lowestLevel, modText, openSlots, remov
 import { fullBase } from '../components/blog/poe2-crafting/full-gear';
 import { GEAR } from '../components/blog/poe2-crafting/gear';
 import type { Mod, Side, Tier } from '../components/blog/poe2-crafting/pool';
-import { cheapPlan, GEAR_WITH_GOALS, goalFor, modsWithoutOdds, named, rearranged, type BoneType, type Goal, type Level, type Want } from './poe2-crafting-goals';
-
-/* ---------- prices in Divine Orbs, from poe2db's economy pages on 28 December 2026 ---------- */
-const CHAOS = 1 / 24.7;
-const EXALT = 1 / 365;
-const PRICE = {
-  chaos: [CHAOS, 2.9 * CHAOS, 2.51], exalt: [EXALT, CHAOS / 2.51, 2.06], annul: 0.37, fracture: 65 * CHAOS,
-  light: 15.5, whittling: 4.35, echoes: 2.16, double: 0.33 * CHAOS,
-  annulSide: { P: 5.99, S: 4.8 }, erasure: { P: 5.52, S: 4.75 }, exaltSide: { P: 1.1 * CHAOS, S: 0.65 * CHAOS },
-  necromancy: { P: 9.13 * CHAOS, S: 5.1 * CHAOS }, crystallisation: { P: 3.62 * CHAOS, S: 4.09 * CHAOS },
-};
-const BONES: Record<BoneType, [preserved: number, ancient: number]> = { collarbone: [3.21 * CHAOS, 57.4 * CHAOS], rib: [CHAOS / 2.74, 45.5 * CHAOS], jawbone: [CHAOS / 4.65, 5.52] };
-const HYSTERIA = 15.3 * CHAOS;
-
-const GRADES = ['', 'Greater ', 'Perfect '];
-const MIN = [0, 35, 50];
-const ANCIENT_MIN = 40;
-/** The Well shows three mods. One is taken to be a bone-only mod that isn't a goal, so two count, and five with Abyssal Echoes. */
-const LOOKS = { plain: 2, echoes: 5 };
-const SIDES: Side[] = ['P', 'S'];
-
-const other = (side: Side): Side => (side === 'P' ? 'S' : 'P');
-/* ---------- the model ---------- */
-
-type PerSide = Record<Side, number>;
-/** `low` counts the junk mods with a lower level than every good one, which are the ones Whittling takes first, and `high` counts the other junk.
-    `bone` says what kind of mod the bone left, and on which side. When that's junk, `low` and `high` don't count it. */
-interface State { second: boolean; good: PerSide; low: PerSide; high: PerSide; bone: '' | 'second' | `${'good' | 'low' | 'high'}${Side}` }
-type Outcome = [chance: number, next: State | 'over'];
-interface Action {
-  name: string;
-  kind: 'exalt' | 'chaos' | 'annul' | 'bone' | 'essence';
-  grade: number;
-  side?: Side;
-  extra?: 'double' | 'whittling' | 'light' | 'echoes';
-  cost: number;
-  outcomes: Outcome[];
-}
-interface Rules {
-  /** What a new base costs, for starting over. */
-  base: number;
-  unlocked?: boolean;
-  /** Start with three junk mods next to the locked one, and never strip them. */
-  crowded?: boolean;
-  /** Adds the mods without published odds as junk, each as common as the commonest mods on that gear. */
-  fillGaps?: boolean;
-}
-/** Turns down moves a plan isn't allowed to make. `open` counts the empty slots on a side. */
-type Without = (a: Move, s: State, open: (side: Side) => number) => boolean;
-
-const keyOf = (s: State) => [Number(s.second), s.good.P, s.good.S, s.low.P, s.low.S, s.high.P, s.high.S, s.bone].join();
-const plus = (n: PerSide, side: Side, by: number) => ({ ...n, [side]: n[side] + by });
-const NONE: PerSide = { P: 0, S: 0 };
-const EMPTY: State = { second: false, good: NONE, low: NONE, high: NONE, bone: '' };
-const boneJunk = (s: State, side: Side) => (s.bone === `low${side}` || s.bone === `high${side}` ? 1 : 0);
-const junkOn = (s: State, side: Side) => s.low[side] + s.high[side] + boneJunk(s, side);
-const junkIn = (s: State) => junkOn(s, 'P') + junkOn(s, 'S');
-const goodIn = (s: State) => s.good.P + s.good.S;
-
-function model(goal: Goal, rules: Rules) {
-  const base = fullBase(goal.gear);
-  const lock = named(base, goal.lock[0]);
-  const second = named(base, goal.second[0]);
-  const highest = Math.max(...base.mods.flatMap((m) => m.tiers.map((t) => t.weight)));
-  const pool = rules.fillGaps ? [...base.mods, ...modsWithoutOdds(goal.gear).map((m) => ({ ...m, tiers: m.tiers.map((t) => ({ ...t, weight: highest })) }))] : base.mods;
-  const wants = { P: goal.P.map(([l, v]) => [named(base, l), v] as const), S: goal.S.map(([l, v]) => [named(base, l), v] as const) };
-
-  const rollable = (m: Mod, min: number): Tier[] => {
-    const allowed = m.tiers.filter((t) => t.level <= goal.level);
-    const above = allowed.filter((t) => t.level >= min);
-    return above.length ? above : allowed.slice(-1);
-  };
-  const weight = (m: Mod, min: number, from = 0) => rollable(m, min).filter((t) => t.level >= from).reduce((sum, t) => sum + t.weight, 0);
-
-  /** Every set of `have` good mods the item could hold, and how likely it is. Common ones tend to land first, so the rare ones are what's left. */
-  const held = (list: Array<{ all: number; good: number }>, have: number): Array<{ chance: number; all: number; good: number }> => {
-    const total = list.reduce((sum, f) => sum + f.good, 0);
-    if (!have || !total) return [{ chance: 1, all: 0, good: 0 }];
-    return list.filter((f) => f.good).flatMap((f) => held(list.filter((x) => x !== f), have - 1).map((r) => ({ chance: (f.good / total) * r.chance, all: f.all + r.all, good: f.good + r.good })));
-  };
-  const known = new Map<string, { all: number; second: number; good: number }>();
-  /** The weights on one side: everything, the second key mod, and good mods still missing. */
-  const odds = (s: State, side: Side, min: number) => {
-    const have = s.good[side];
-    const key = [side, min, s.second, have].join();
-    let found = known.get(key);
-    if (!found) {
-      const free = (m: Mod) => m.family !== lock.family && !(s.second && m.family === second.family);
-      const families = wants[side].filter(([m]) => free(m)).map(([m, level]) => ({ all: weight(m, min), good: weight(m, min, level) }));
-      const gone = held(families, have);
-      const goodLeft = families.reduce((sum, f) => sum + f.good, 0);
-      /* Most of the time goes on the sets that leave only a rare mod to find, so this averages how long each takes and not how likely each is. */
-      const wait = gone.reduce((sum, g) => sum + g.chance / Math.max(goodLeft - g.good, 1e-9), 0);
-      found = {
-        all: pool.filter((m) => m.side === side && free(m)).reduce((sum, m) => sum + weight(m, min), 0) - gone.reduce((sum, g) => sum + g.chance * g.all, 0),
-        second: !s.second && second.side === side ? weight(second, min, goal.second[1]) : 0,
-        good: have < goal.need[side] ? 1 / wait : 0,
-      };
-      known.set(key, found);
-    }
-    return found;
-  };
-  /** How the levels of a group of mods are spread, as a chance of being above a given level. */
-  const above = (tiers: Tier[]) => { const total = tiers.reduce((sum, t) => sum + t.weight, 0); return (level: number) => tiers.filter((t) => t.level > level).reduce((sum, t) => sum + t.weight, 0) / total; };
-  const goodAbove = above(SIDES.flatMap((x) => wants[x].flatMap(([m, from]) => rollable(m, MIN[1]).filter((t) => t.level >= from))));
-  const secondAbove = above(rollable(second, 0).filter((t) => t.level >= goal.second[1]));
-  const lows = new Map<string, number>();
-  /** How often a new junk mod has a lower level than every good mod it's next to. */
-  const lowChance = (side: Side, min: number, s: State): number => {
-    const key = [side, min, s.second, goodIn(s)].join();
-    let found = lows.get(key);
-    if (found === undefined) {
-      const tiers = pool.filter((m) => m.side === side).flatMap((m) => rollable(m, min));
-      const lowest = (level: number) => (s.second ? secondAbove(level) : 1) * goodAbove(level) ** goodIn(s);
-      found = tiers.reduce((sum, t) => sum + t.weight * lowest(t.level), 0) / tiers.reduce((sum, t) => sum + t.weight, 0);
-      lows.set(key, found);
-    }
-    return found;
-  };
-
-  const open = (s: State, side: Side) => 3 - (lock.side === side ? 1 : 0) - (second.side === side && s.second ? 1 : 0) - s.good[side] - junkOn(s, side);
-  const then = (list: Outcome[], next: (s: State) => Outcome[]): Outcome[] =>
-    list.flatMap(([p, s]) => (s === 'over' ? [[p, s] as Outcome] : next(s).map(([q, t]) => [p * q, t] as Outcome)));
-
-  /* Most junk comes from Greater orbs or replaces theirs, so their odds stand in for how low a leftover junk mod is. */
-  const typical = (s: State) => (lowChance('P', MIN[1], s) + lowChance('S', MIN[1], s)) / 2;
-  /** A good mod came or went, so each junk mod may have stopped being lower than all the good ones, or started. */
-  const settle = (before: State, after: State): Outcome[] => {
-    const was = typical(before);
-    const is = typical(after);
-    const stays = was ? Math.min(1, is / was) : 0;
-    const drops = was < 1 ? Math.max(0, (is - was) / (1 - was)) : 0;
-    const flip = (list: Outcome[], chance: number, change: (s: State) => State): Outcome[] => (chance ? then(list, (s) => [[1 - chance, s], [chance, change(s)]]) : list);
-    let list: Outcome[] = [[1, after]];
-    for (const x of SIDES) {
-      for (let i = 0; i < after.low[x]; i++) list = flip(list, 1 - stays, (s) => ({ ...s, low: plus(s.low, x, -1), high: plus(s.high, x, 1) }));
-      for (let i = 0; i < after.high[x]; i++) list = flip(list, drops, (s) => ({ ...s, low: plus(s.low, x, 1), high: plus(s.high, x, -1) }));
-      if (after.bone === `low${x}`) list = flip(list, 1 - stays, (s) => ({ ...s, bone: `high${x}` }));
-      if (after.bone === `high${x}`) list = flip(list, drops, (s) => ({ ...s, bone: `low${x}` }));
-    }
-    return list;
-  };
-  const settled = (before: State, chance: number, after: State) => settle(before, after).map(([p, next]) => [p * chance, next] as Outcome);
-
-  const add = (s: State, min: number, only?: Side): Outcome[] => {
-    const sides = SIDES.filter((x) => (!only || x === only) && open(s, x) > 0).map((x) => ({ x, ...odds(s, x, min) }));
-    const total = sides.reduce((sum, r) => sum + r.all, 0);
-    return sides.flatMap((r) => {
-      const junk = (r.all - r.second - r.good) / total;
-      const low = lowChance(r.x, min, s);
-      return [
-        ...settled(s, r.second / total, { ...s, second: true }),
-        ...settled(s, r.good / total, { ...s, good: plus(s.good, r.x, 1) }),
-        [junk * low, { ...s, low: plus(s.low, r.x, 1) }], [junk * (1 - low), { ...s, high: plus(s.high, r.x, 1) }],
-      ];
-    });
-  };
-  /** Everything a random removal could take, as [how many there are, the item without one]. */
-  const remove = (s: State, only?: Side): Outcome[] => {
-    const list: Outcome[] = [];
-    for (const x of SIDES) {
-      if (only && x !== only) continue;
-      const boneGood = s.bone === `good${x}` ? 1 : 0;
-      const lessGood = { ...s, good: plus(s.good, x, -1) };
-      if (s.good[x]) list.push(...settled(s, s.good[x] - boneGood, lessGood), ...settled(s, boneGood, { ...lessGood, bone: '' }));
-      list.push([s.low[x], { ...s, low: plus(s.low, x, -1) }], [s.high[x], { ...s, high: plus(s.high, x, -1) }], [boneJunk(s, x), { ...s, bone: '' }]);
-      if (second.side === x && s.second) list.push(...settled(s, 1, { ...s, second: false, bone: s.bone === 'second' ? '' : s.bone }));
-      if (lock.side === x && rules.unlocked) list.push([1, 'over']);
-    }
-    const total = list.reduce((sum, [n]) => sum + n, 0);
-    return list.filter(([n]) => n > 0).map(([n, next]) => [n / total, next]);
-  };
-  const lowIn = (s: State) => s.low.P + s.low.S + (s.bone.startsWith('low') ? 1 : 0);
-  const whittle = (s: State): Outcome[] => {
-    const list: Outcome[] = SIDES.map((x) => [s.low[x] / lowIn(s), { ...s, low: plus(s.low, x, -1) }]);
-    if (s.bone.startsWith('low')) list.push([1 / lowIn(s), { ...s, bone: '' }]);
-    return list.filter(([p]) => p > 0);
-  };
-  const lightly = (s: State): Outcome[] => {
-    if (s.bone === 'second') return settle(s, { ...s, second: false, bone: '' });
-    return s.bone.startsWith('good') ? settle(s, { ...s, good: plus(s.good, s.bone.slice(-1) as Side, -1), bone: '' }) : [[1, { ...s, bone: '' }]];
-  };
-  const placeBone = (s: State, side: Side, min: number, looks: number): Outcome[] => {
-    const r = odds(s, side, min);
-    const isSecond = 1 - (1 - r.second / r.all) ** looks;
-    const isAny = 1 - (1 - (r.second + r.good) / r.all) ** looks;
-    const low = lowChance(side, min, s);
-    return [
-      ...settled(s, isSecond, { ...s, second: true, bone: 'second' }),
-      ...settled(s, isAny - isSecond, { ...s, good: plus(s.good, side, 1), bone: `good${side}` }),
-      [(1 - isAny) * low, { ...s, bone: `low${side}` }], [(1 - isAny) * (1 - low), { ...s, bone: `high${side}` }],
-    ];
-  };
-
-  const actions = (s: State): Action[] => {
-    const list: Action[] = [];
-    const gaps = { P: open(s, 'P'), S: open(s, 'S') };
-    const both = gaps.P > 0 && gaps.S > 0;
-    const put = (a: Action) => { if (a.outcomes.some(([p]) => p > 0)) list.push({ ...a, outcomes: a.outcomes.filter(([p]) => p > 0) }); };
-
-    GRADES.forEach((label, grade) => {
-      const min = MIN[grade];
-      const orb = { kind: 'exalt' as const, grade };
-      for (const side of [undefined, ...SIDES]) {
-        if (side ? !gaps[side] : !both) continue;
-        const omen = side && both ? PRICE.exaltSide[side] : 0;
-        const where = side ? ` ${side}` : '';
-        put({ ...orb, name: `${label}Exalted${where}`, side, cost: PRICE.exalt[grade] + omen, outcomes: add(s, min, side) });
-        if ((side ? gaps[side] : gaps.P + gaps.S) > 1) put({ ...orb, name: `${label}Exalted x2${where}`, side, extra: 'double', cost: PRICE.exalt[grade] + omen + PRICE.double, outcomes: then(add(s, min, side), (t) => add(t, min, side)) });
-      }
-      for (const side of [undefined, ...SIDES]) {
-        put({ kind: 'chaos', grade, side, name: `${label}Chaos${side ? ` + Erasure ${side}` : ''}`, cost: PRICE.chaos[grade] + (side ? PRICE.erasure[side] : 0), outcomes: then(remove(s, side), (t) => add(t, min)) });
-      }
-      if (lowIn(s)) put({ kind: 'chaos', grade, extra: 'whittling', name: `${label}Chaos + Whittling`, cost: PRICE.chaos[grade] + PRICE.whittling, outcomes: then(whittle(s), (t) => add(t, min)) });
-    });
-    if (!rules.crowded) {
-      for (const side of [undefined, ...SIDES]) put({ kind: 'annul', grade: 0, side, name: `Annulment${side ? ` ${side}` : ''}`, cost: PRICE.annul + (side ? PRICE.annulSide[side] : 0), outcomes: remove(s, side) });
-    }
-    if (s.bone) put({ kind: 'annul', grade: 0, extra: 'light', name: 'Annulment + Light', cost: PRICE.annul + PRICE.light, outcomes: lightly(s) });
-    else for (const side of SIDES) if (gaps[side]) for (const ancient of [0, 1]) for (const extra of [undefined, 'echoes' as const]) {
-      put({
-        kind: 'bone', grade: ancient, side, extra, name: `${ancient ? 'Ancient' : 'Preserved'} bone ${side}${extra ? ' + Echoes' : ''}`,
-        cost: BONES[goal.bone][ancient] + (extra ? PRICE.echoes : 0) + (both ? PRICE.necromancy[side] : 0),
-        outcomes: placeBone(s, side, ancient ? ANCIENT_MIN : 0, extra ? LOOKS.echoes : LOOKS.plain),
-      });
-    }
-    if (goal.essence && !s.second) for (const side of gaps[second.side] ? SIDES : [second.side]) {
-      put({ kind: 'essence', grade: 0, side, name: `Essence, removes ${side}`, cost: HYSTERIA + (gaps[second.side] ? PRICE.crystallisation[side] : 0), outcomes: then(remove(s, side), (t) => settle(t, { ...t, second: true })) });
-    }
-    return list;
-  };
-
-  const start: State = { ...EMPTY, low: rules.crowded ? plus({ P: 1, S: 1 }, other(lock.side), 1) : plus(NONE, other(lock.side), 1) };
-  const done = (s: State) => s.second && SIDES.every((x) => s.good[x] >= goal.need[x]);
-  return { base, lock, second, start, done, actions, open };
-}
-
-/* ---------- the solver ---------- */
-
-type Move = Pick<Action, 'kind' | 'grade' | 'side' | 'extra' | 'cost' | 'name'> & { to: Array<[state: number, chance: number]>; fixed: number };
-const START_OVER = 'Start over';
-
-/** Every situation a craft can get into, and every move from it. */
-function mapOut(goal: Goal, rules: Rules) {
-  const m = model(goal, rules);
-  const states: State[] = [m.start];
-  const index = new Map([[keyOf(m.start), 0]]);
-  const moves: Move[][] = [];
-  for (let i = 0; i < states.length; i++) {
-    moves[i] = m.actions(states[i]).map(({ outcomes, ...a }) => {
-      const to = new Map<number, number>();
-      let fixed = a.cost;
-      for (const [p, next] of outcomes) {
-        if (next !== 'over' && m.done(next)) { to.set(-1, (to.get(-1) ?? 0) + p); continue; }
-        if (next === 'over') fixed += p * rules.base;
-        const key = next === 'over' ? keyOf(m.start) : keyOf(next);
-        if (!index.has(key)) { index.set(key, states.length); states.push(next as State); }
-        const at = index.get(key)!;
-        to.set(at, (to.get(at) ?? 0) + p);
-      }
-      return { ...a, to: [...to], fixed };
-    });
-    moves[i].push({ name: START_OVER, kind: 'annul', grade: 0, cost: rules.base, fixed: rules.base, to: [[0, 1]] });
-  }
-  return { ...m, states, index, moves };
-}
-type Mapped = ReturnType<typeof mapOut>;
-
-/** Policy iteration: price a plan exactly, improve every step that can be, and repeat until none can. Starting from a plan that's nearly right saves most of the work and ends in the same place. */
-function solve(map: Mapped, without?: Without, from?: Move[]) {
-  const { states, index } = map;
-  const moves = without ? map.moves.map((list, i) => list.filter((a) => a.name === START_OVER || !without(a, states[i], (side) => map.open(states[i], side)))) : map.moves;
-  const n = states.length;
-  const plan = new Int32Array(n);
-
-  const value = new Float64Array(n);
-  const priceOf = (a: Move, i: number) => {
-    let stay = 0;
-    let cost = a.fixed;
-    for (const [t, p] of a.to) if (t === i) stay += p; else if (t >= 0) cost += p * value[t];
-    return stay > 1 - 1e-9 ? Infinity : cost / (1 - stay);
-  };
-  const cheapest = (i: number) => { let best = 0; let low = Infinity; moves[i].forEach((a, j) => { const c = priceOf(a, i); if (c < low) { low = c; best = j; } }); return { best, low }; };
-  /* With no plan to start from, rough prices give one that's close. */
-  if (!from) {
-    for (let sweep = 0; sweep < 250; sweep++) for (let i = 0; i < n; i++) value[i] = cheapest(i).low;
-    from = moves.map((list, i) => list[cheapest(i).best]);
-  }
-
-  /* The first plan has to be one that can finish. Moves from the earlier plan stay if they lead there, and the rest go to whichever state is closest to done. */
-  const steps = new Float64Array(n).fill(Infinity);
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let i = 0; i < n; i++) moves[i].forEach((a, j) => {
-      if (a !== from[i]) return;
-      const d = 1 + Math.min(...a.to.map(([t]) => (t < 0 ? 0 : steps[t])));
-      if (d < steps[i]) { steps[i] = d; plan[i] = j; changed = true; }
-    });
-  }
-  for (let changed = true; changed;) {
-    changed = false;
-    for (let i = 0; i < n; i++) if (steps[i] === Infinity) {
-      const j = moves[i].findIndex((a) => a.to.some(([t]) => t < 0 || steps[t] < Infinity));
-      if (j >= 0) { plan[i] = j; steps[i] = 0; changed = true; }
-    }
-  }
-  if (steps[0] === Infinity) return null;
-
-  for (let round = 0; ; round++) {
-    if (round === 200) throw new Error('The plan never settled');
-    const rows = moves.map((list, i) => {
-      const row = new Float64Array(n + 1);
-      row[i] = 1;
-      for (const [t, p] of list[plan[i]].to) if (t >= 0) row[t] -= p;
-      row[n] = list[plan[i]].fixed;
-      return row;
-    });
-    for (let c = n - 1; c >= 0; c--) {
-      const pivot = rows[c];
-      const used: number[] = [];
-      for (let z = 0; z < c; z++) if (pivot[z]) used.push(z);
-      for (let r = 0; r < c; r++) {
-        const f = rows[r][c] / pivot[c];
-        if (f) { const row = rows[r]; for (const z of used) row[z] -= f * pivot[z]; row[n] -= f * pivot[n]; }
-      }
-    }
-    for (let r = 0; r < n; r++) {
-      let v = rows[r][n];
-      for (let z = 0; z < r; z++) if (rows[r][z]) v -= rows[r][z] * value[z];
-      value[r] = v / rows[r][r];
-    }
-    let better = false;
-    moves.forEach((list, i) => {
-      let low = priceOf(list[plan[i]], i) - 1e-7;
-      list.forEach((a, j) => { const c = priceOf(a, i); if (c < low) { low = c; plan[i] = j; better = true; } });
-    });
-    if (!better) break;
-  }
-  return { ...map, cost: value[0], costFrom: (s: State) => value[index.get(keyOf(s))!], plan: moves.map((list, i) => list[plan[i]]), moveFor: (s: State) => { const i = index.get(keyOf(s)); return i === undefined ? undefined : moves[i][plan[i]]; } };
-}
-type Solved = NonNullable<ReturnType<typeof solve>>;
+import type { CraftOdds } from '../components/blog/poe2-crafting/craft-sim';
+import { cheapPlan, GEAR_WITH_GOALS, goalFor, modsWithoutOdds, named, rearranged, type Goal, type Want } from '../components/blog/poe2-crafting/goals';
+import type { Level } from '../components/blog/poe2-crafting/plans';
+import { ANCIENT_MIN, EMPTY, goodIn, GRADES, junkIn, keyOf, LOCKED, LOOKS, mapOut, MIN, oddsFor, other, plus, PRICE, SIDES, solve, START_OVER, type Mapped, type Move, type Rules, type Solved, type State, type Without } from '../components/blog/poe2-crafting/solver';
 
 /* ---------- playing a plan on real items ---------- */
 
@@ -467,7 +132,6 @@ function play(goal: Goal, plan: Solved, runs: number) {
 
 /* ---------- what each step is worth ---------- */
 
-const LOCKED = 40;
 /** Gear is left out when its mods without odds could make a craft cost more than this many times as much. */
 const MOST_OFF = 1.1;
 const removalOmen = (a: Move) => a.extra === 'whittling' || a.extra === 'light' || ((a.kind === 'chaos' || a.kind === 'annul') && a.side !== undefined);
@@ -700,6 +364,8 @@ async function main() {
   if (job === 'gaps') return console.log(JSON.stringify(gapsIn(gear)));
   if (job === 'side') return console.log(JSON.stringify(sidesFirst(gear, level as Level)));
 
+  if (job === 'odds' && gear) return console.log(JSON.stringify(oddsFor(goalFor(gear, level as Level))));
+
   const run = promisify(execFile);
   /** Runs every job, a dozen or so at once. Items that take longest should come first. */
   const all = async <T,>(jobs: string[][]) => {
@@ -710,6 +376,15 @@ async function main() {
     }));
     return done;
   };
+
+  const file = (name: string) => new URL(`../components/blog/poe2-crafting/${name}`, import.meta.url);
+  const saveOdds = async (gears: string[]) => {
+    const odds = await all<CraftOdds>((['top', 'good'] as const).flatMap((l) => gears.map((g) => ['odds', g, l])));
+    mkdirSync(file('odds'), { recursive: true });
+    for (const [name, data] of odds) writeFileSync(file(`odds/${name.split(' ').slice(1).join('-')}.json`), `${JSON.stringify(data)}\n`);
+    console.log(`Wrote ${odds.size} files in components/blog/poe2-crafting/odds`);
+  };
+  if (job === 'odds') return saveOdds((JSON.parse(readFileSync(file('plan-results.json'), 'utf8')) as Array<{ id: string }>).map((p) => p.id));
 
   const chosen = GEAR_WITH_GOALS.filter((g) => !job || g.startsWith(job));
   if (!chosen.length) throw new Error(`No gear starts with ${job}`);
@@ -722,7 +397,6 @@ async function main() {
   const done = await all<unknown>([...slowest.map((g) => ['plan', g, 'top']), ['record'], ...slowest.map((g) => ['plan', g, 'good']), ...slowest.flatMap((g) => [['side', g, 'top'], ['side', g, 'good']])]);
   const plan = (g: string, l: Level) => done.get(`plan ${g} ${l}`) as ReturnType<typeof workOut>;
   for (const g of kept) console.log(`${g.padEnd(20)} unknown odds ×${off(g)} ${[plan(g, 'good'), plan(g, 'top')].map((r) => `| model ${r.model}, played ${r.average} ± ${r.error}`).join(' ')}`);
-  const file = (name: string) => new URL(`../components/blog/poe2-crafting/${name}`, import.meta.url);
   const save = (name: string, data: unknown) => {
     writeFileSync(file(name), `${JSON.stringify(data)}\n`);
     console.log(`Wrote components/blog/poe2-crafting/${name}`);
@@ -743,6 +417,7 @@ async function main() {
     return [{ gear: g, level: l, split, cost, prefixes: changes.prefixesFirst, suffixes: changes.suffixesFirst }, { gear: g, level: l, split: !split, cost: model, prefixes, suffixes }];
   })), (row) => row.gear));
   save('craft-recording.json', done.get('record'));
+  await saveOdds(kept);
 }
 
 await main();
